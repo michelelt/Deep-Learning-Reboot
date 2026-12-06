@@ -1,0 +1,2201 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deep Learning Reboot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: quaderno di laboratorio su carta millimetrata — barra moduli a sinistra, foglio della lezione a destra */
+:root{
+  --paper:#EEF2F1; --grid:#DFE6E4; --sheet:#FFFFFF; --ink:#152027; --muted:#56656D; --line:#D2DBD9;
+  --accent:#1E5AA8; --accent-ink:#FFFFFF; --accent-soft:#E2EBF7; --mark:#F3D35A; --mark-ink:#2A2200;
+  --ok:#25784A; --ok-soft:#DDF0E4; --warn:#A85A12; --warn-soft:#FBEBD9; --bad:#AE2A21; --bad-soft:#F8E0DE;
+  --code-bg:#EDF1F0;
+  --f-display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1316; --grid:#151C20; --sheet:#151C20; --ink:#E3E9EB; --muted:#94A3AA; --line:#28343A;
+  --accent:#86B4F2; --accent-ink:#0B1622; --accent-soft:#1A2A3D; --mark:#D7B83E; --mark-ink:#1E1800;
+  --ok:#62C08C; --ok-soft:#173326; --warn:#E5A05C; --warn-soft:#38270F; --bad:#F2827A; --bad-soft:#3A1715;
+  --code-bg:#1C252A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1316; --grid:#151C20; --sheet:#151C20; --ink:#E3E9EB; --muted:#94A3AA; --line:#28343A;
+  --accent:#86B4F2; --accent-ink:#0B1622; --accent-soft:#1A2A3D; --mark:#D7B83E; --mark-ink:#1E1800;
+  --ok:#62C08C; --ok-soft:#173326; --warn:#E5A05C; --warn-soft:#38270F; --bad:#F2827A; --bad-soft:#3A1715;
+  --code-bg:#1C252A; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code,kbd{font-family:var(--f-mono);font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:3px}
+h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:20px 60px}
+
+/* header */
+header.top{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between;padding-block:8px 18px;border-bottom:2px solid var(--ink)}
+.brand h1{font-size:clamp(28px,5vw,46px);font-weight:800;font-stretch:118%;letter-spacing:-.01em}
+.brand .sub{color:var(--muted);margin-top:6px;font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px}
+.stat{min-width:92px}
+.stat b{display:block;font-family:var(--f-display);font-size:24px;font-weight:700;font-stretch:110%;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.sync.on i{background:var(--ok)}
+.banner{margin-top:14px;padding:10px 14px;border-radius:var(--r);background:var(--bad-soft);color:var(--bad);font-weight:500;border:1px solid var(--bad)}
+
+/* tabs */
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);display:flex;gap:4px;overflow-x:auto;padding-block:10px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+nav.tabs button{font:600 14px/1 var(--f-body);background:transparent;color:var(--muted);border:1px solid transparent;border-radius:999px;padding:10px 16px;cursor:pointer;white-space:nowrap}
+nav.tabs button:hover{color:var(--ink);border-color:var(--line)}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+nav.tabs .num{font-family:var(--f-mono);font-weight:400;opacity:.6;margin-right:6px}
+
+/* programma layout */
+.prog{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.prog{grid-template-columns:minmax(0,1fr)}}
+aside.weeks{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px);display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 90px);overflow:auto;padding-right:4px}
+@media (max-width:860px){aside.weeks{position:static;max-height:none;flex-direction:row;overflow-x:auto;padding-bottom:6px}}
+.todaybtn{font:700 14px var(--f-body);background:var(--mark);color:var(--mark-ink);border:none;border-radius:var(--r);padding:11px 14px;cursor:pointer;text-align:left;margin-bottom:8px;flex:none}
+.wk{display:grid;grid-template-columns:38px minmax(0,1fr);gap:2px 10px;align-items:center;text-align:left;background:transparent;border:1px solid transparent;border-radius:var(--r);padding:8px 10px;cursor:pointer;color:var(--ink);font:inherit;flex:none}
+@media (max-width:860px){.wk{width:200px}}
+.wk:hover{background:var(--sheet);border-color:var(--line)}
+.wk[aria-current="true"]{background:var(--sheet);border-color:var(--ink)}
+.wk .n{grid-row:span 2;font-family:var(--f-display);font-weight:800;font-stretch:115%;font-size:20px;color:var(--muted)}
+.wk[aria-current="true"] .n{color:var(--accent)}
+.wk .t{font-weight:600;font-size:13.5px;line-height:1.3}
+.wk .d{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;flex:1;min-width:40px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.wk.istoday .t::after{content:"ora";margin-left:6px;font-size:10px;font-weight:700;background:var(--mark);color:var(--mark-ink);padding:1px 5px;border-radius:3px;text-transform:uppercase;letter-spacing:.06em}
+.sidesep{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 10px 4px;flex:none}
+@media (max-width:860px){.sidesep{display:none}}
+.wk.extra .n{font-size:15px}
+
+/* sheet */
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,3vw,30px);min-width:0}
+.eyebrow{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.sheet h2{font-size:clamp(24px,3.4vw,34px);font-weight:750;font-stretch:112%;margin-top:6px}
+.why{color:var(--muted);margin-top:8px;max-width:70ch}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 4px}
+.day{font:inherit;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;min-width:92px;text-align:left;color:var(--ink)}
+.day small{display:block;color:var(--muted);font-size:12px}
+.day b{font-weight:600}
+.day[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.day.done b::after{content:" ✓";color:var(--ok)}
+.day.today{box-shadow:inset 0 -3px 0 var(--mark)}
+
+.dayhead{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:flex-start;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.dayhead h3{font-size:22px;font-weight:700;font-stretch:108%;max-width:60ch}
+.goal{margin-top:8px;padding:10px 14px;background:var(--accent-soft);border-radius:var(--r);max-width:80ch}
+.goal b{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:20px}
+@media (max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}}
+.sec h4{font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-family:var(--f-body);font-weight:700;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
+.sec h4 em{font-style:normal;font-weight:400;letter-spacing:0;text-transform:none;font-family:var(--f-mono);font-size:12px}
+ul.res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+ul.res li{padding-left:14px;border-left:2px solid var(--line)}
+ul.res a{font-weight:600}
+ul.res .note{color:var(--muted);font-size:13.5px;display:block}
+ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+ol.steps li::marker{font-family:var(--f-mono);color:var(--muted)}
+ul.checkq{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.routine{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:6px}
+.rt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;background:var(--paper)}
+.rt input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.rt b{display:block;font-size:13.5px}
+.rt small{color:var(--muted);font-family:var(--f-mono);font-size:11.5px}
+.rt.on{border-color:var(--ok);background:var(--ok-soft)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:500}
+input[type=number],input[type=text],input[type=date],textarea,select{font:inherit;font-size:14.5px;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px}
+textarea{width:100%;min-height:72px;resize:vertical}
+.grow{flex:1;min-width:220px}
+.btn{font:600 14px var(--f-body);cursor:pointer;border-radius:var(--r);padding:9px 14px;border:1px solid var(--ink);background:var(--ink);color:var(--paper)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+.block{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.block > h3{font-size:20px;font-weight:700;font-stretch:108%;margin-bottom:12px}
+.callout{padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--paper)}
+.part{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.part .cols{margin-top:14px}
+.ptitle{font-size:18px;font-weight:700;font-stretch:106%;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.ptitle span{font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.focus{margin-bottom:12px;padding-left:12px;border-left:3px solid var(--accent);max-width:62ch}
+.done-when{margin-top:14px;padding:10px 12px;background:var(--ok-soft);border-radius:var(--r);font-size:14px}
+.done-when b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ok);margin-bottom:2px}
+
+/* exam */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.rules div{padding:10px 12px;background:var(--paper);border-radius:var(--r);font-size:13.5px}
+.rules b{display:block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.q{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.q .qn{font-family:var(--f-mono);color:var(--muted);padding-top:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{font:600 13px var(--f-mono);background:var(--sheet);color:var(--muted);border:none;border-left:1px solid var(--line);padding:6px 10px;cursor:pointer}
+.seg button:first-child{border-left:none}
+.seg button[aria-pressed="true"][data-v="0"]{background:var(--bad-soft);color:var(--bad)}
+.seg button[aria-pressed="true"][data-v="1"]{background:var(--warn-soft);color:var(--warn)}
+.seg button[aria-pressed="true"][data-v="2"]{background:var(--ok-soft);color:var(--ok)}
+@media (max-width:560px){.q{grid-template-columns:24px minmax(0,1fr)}.q .seg{grid-column:2}}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.03em}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.mute{background:var(--paper);color:var(--muted);border:1px solid var(--line)}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--paper)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+
+/* pact */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.yes,.no{border-radius:var(--r);padding:16px 18px;border:1px solid var(--line)}
+.yes{border-top:4px solid var(--ok)}
+.no{border-top:4px solid var(--bad)}
+.yes h4,.no h4{font-size:16px;margin-bottom:10px}
+.yes ul,.no ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px}
+pre.prompt{font-family:var(--f-mono);font-size:13px;background:var(--code-bg);border-radius:var(--r);padding:14px 16px;white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.55}
+.pbox{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pbox h4{font-size:17px}
+.pbox .when{font-size:13px;color:var(--muted)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.lead{max-width:72ch;font-size:16px}
+.prose{max-width:74ch;display:flex;flex-direction:column;gap:10px}
+.prose ol,.prose ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:14px}
+.kv dt{font-family:var(--f-mono);color:var(--muted)}
+.kv dd{margin:0}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:var(--r);font-weight:500;font-size:14px;z-index:20}
+.muted{color:var(--muted)}
+.mt{margin-top:14px}
+.stack{display:flex;flex-direction:column;gap:12px}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:in .25s ease-out}@keyframes in{from{transform:translateY(4px)}to{transform:none}}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Deep Learning Reboot</h1>
+      <p class="sub">Michele Cocca · 12 moduli · lezioni da 2,5–3 ore, ognuna in due parti teoria → esercizio · al tuo ritmo</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div id="banner"></div>
+  <nav class="tabs" role="tablist" aria-label="Sezioni">
+    <button role="tab" id="tab-programma" data-tab="programma"><span class="num">1</span>Programma</button>
+    <button role="tab" id="tab-patto" data-tab="patto"><span class="num">2</span>Il patto con l'AI</button>
+    <button role="tab" id="tab-interroga" data-tab="interroga"><span class="num">3</span>Come farsi interrogare</button>
+    <button role="tab" id="tab-log" data-tab="log"><span class="num">4</span>Log</button>
+  </nav>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ============================================================
+   DATI DEL PROGRAMMA
+   ============================================================ */
+const R=(t,u,n)=>({t,u,n});
+const AX=id=>"https://arxiv.org/abs/"+id;
+const L={
+  udl:"https://udlbook.github.io/udlbook/", mml:"https://mml-book.github.io/", d2l:"https://d2l.ai/",
+  z2h:"https://karpathy.ai/zero-to-hero.html", fpp:"https://otexts.com/fpp3/",
+  cs231:"https://cs231n.github.io/", cs336:"https://stanford-cs336.github.io/",
+  usp:"https://huggingface.co/spaces/nanotron/ultrascale-playbook", mle:"https://github.com/stas00/ml-engineering",
+  pt:"https://pytorch.org/tutorials/", nixtla:"https://nixtlaverse.nixtla.io/"
+};
+
+/* Ogni lezione: due parti, ciascuna teoria → esercizio.
+   P(titolo, fonti, cosa capire, descrizione esercizio, passi, fatto quando) */
+const P=(t,r,f,d,s,ok)=>({t,r,f,d,s,ok});
+
+const WEEKS=[
+{n:1,title:"Matematica che serve + autograd da zero",
+ why:"Tutto il resto è costruito sulla backpropagation. Se la scrivi a mano, il resto del programma diventa leggibile.",
+ days:[
+ {t:"Algebra lineare per il deep learning",goal:"Vedere una matrice come una trasformazione e prevedere la shape di ogni prodotto e di ogni broadcasting prima di eseguirlo.",
+  parts:[
+   P("Matrici come trasformazioni",
+    [R("3Blue1Brown — Essence of Linear Algebra","https://www.3blue1brown.com/topics/linear-algebra","Capitoli 1–4 a 1.25x: vettori, combinazioni lineari, trasformazioni, prodotto di matrici come composizione. Appunti su carta."),
+     R("Mathematics for Machine Learning (PDF gratuito)",L.mml,"Cap. 2 §2.1–2.2: solo definizioni ed esempi, per fissare la notazione.")],
+    "Le colonne di una matrice dicono dove finiscono i vettori della base. Moltiplicare due matrici vuol dire applicare una trasformazione dopo l'altra.",
+    "Prima su carta, poi in NumPy. Lo scopo è arrivare a prevedere la shape di un prodotto senza pensarci, e capire cosa fa il prodotto riga per colonna dentro i cicli.",
+    ["Su carta: 6 prodotti matrice×vettore (3 matrici 2×2 e 3 matrici 3×3, numeri interi tra −3 e 3). Per i casi 2×2 disegna dove finiscono î e ĵ.",
+     "Su carta: 3 prodotti 2×3 · 3×2 e 1 prodotto 3×2 · 2×3. Prima del calcolo scrivi la shape attesa del risultato.",
+     "NumPy: scrivi <code>matmul(A, B)</code> con tre cicli <code>for</code>. Se le dimensioni interne non coincidono, la funzione solleva <code>ValueError</code> con un messaggio che riporta le due shape.",
+     "Confronta <code>matmul</code> con <code>A @ B</code> usando <code>np.allclose</code> su 5 coppie casuali di shape diverse, poi sui prodotti che hai fatto a mano."],
+    "I 5 confronti danno <code>True</code>, i conti a mano coincidono con NumPy e sai dire perché (2,3)·(2,3) dà errore."),
+   P("Prodotto scalare, norme e broadcasting",
+    [R("3Blue1Brown — Essence of Linear Algebra","https://www.3blue1brown.com/topics/linear-algebra","Capitolo 9: il prodotto scalare e la dualità."),
+     R("Mathematics for Machine Learning",L.mml,"Cap. 3 §3.1–3.2: norme e prodotto interno."),
+     R("NumPy — Broadcasting","https://numpy.org/doc/stable/user/basics.broadcasting.html","Le regole generali. Le stesse valgono in PyTorch.")],
+    "Il prodotto scalare misura quanto due vettori puntano nella stessa direzione. Il broadcasting allinea le shape partendo da destra: ogni dimensione deve essere uguale oppure 1.",
+    "La maggior parte dei bug nel deep learning è una shape sbagliata. Qui ti alleni a prevederle e poi usi il broadcasting per scrivere una funzione vera senza cicli.",
+    ["Scrivi su carta 10 coppie di shape, per esempio (32,1,5)+(4,5), (3,1)+(1,4), (3,4)+(4,3), (5,)+(5,1). Almeno 2 devono dare errore. Per ciascuna scrivi la shape prevista oppure «errore».",
+     "Verifica in NumPy. Segna in rosso le previsioni sbagliate e accanto scrivi la regola che non hai applicato.",
+     "Scrivi <code>cos_sim(X, Y)</code>: con X di shape (n,d) e Y di shape (m,d) restituisce la matrice (n,m) delle similarità coseno, senza cicli, usando <code>np.linalg.norm</code> con <code>keepdims=True</code>.",
+     "Controlla 3 elementi della matrice con un calcolo a mano o con una versione a cicli."],
+    "Almeno 9 previsioni su 10 corrette e <code>cos_sim</code> uguale alla versione a cicli su input casuali.")],
+  check:["Cosa rappresentano le colonne di una matrice, vista come trasformazione?","Che shape dà (32,1,5) + (4,5)? E (3,4) + (4,3)?","Perché in generale A·B ≠ B·A? Trova un esempio 2×2."]},
+
+ {t:"Calcolo: derivate, chain rule, discesa del gradiente",goal:"Derivare a mano il gradiente di una loss e vedere la discesa del gradiente funzionare (e divergere) in NumPy.",
+  parts:[
+   P("Derivate e chain rule",
+    [R("3Blue1Brown — Essence of Calculus","https://www.3blue1brown.com/topics/calculus","Capitoli 1–4: cos'è una derivata, regole di derivazione, chain rule visualizzata."),
+     R("Mathematics for Machine Learning",L.mml,"Cap. 5 §5.1–5.2: differenziazione e derivate parziali.")],
+    "La derivata è la sensibilità dell'uscita a un piccolo cambiamento dell'ingresso. La chain rule moltiplica le sensibilità lungo la catena di funzioni.",
+    "Derivi a mano e poi controlli ogni risultato con le differenze finite. È lo stesso controllo che userai per tutto il programma.",
+    ["Su carta deriva: x³·sin x, e^(2x)/(1+x²), log(1+e^x), σ(x)=1/(1+e^(−x)) fino a σ(x)(1−σ(x)), tanh(x).",
+     "Per f(g(h(x))) con h(x)=x², g=sin, f=exp scrivi i tre fattori della chain rule e il risultato finale.",
+     "In NumPy scrivi <code>num_grad(f, x, eps=1e-5)</code> con le differenze centrali (f(x+ε)−f(x−ε))/2ε.",
+     "Per ogni derivata calcola l'errore relativo |a−n|/max(|a|,|n|) tra formula e <code>num_grad</code> in 5 punti diversi."],
+    "Tutti gli errori relativi sono sotto 1e-6."),
+   P("Gradiente e discesa del gradiente",
+    [R("The Matrix Calculus You Need For Deep Learning","https://explained.ai/matrix-calculus/","Fino alla sezione sulla chain rule vettoriale. Serve per abituarsi alle shape dei gradienti."),
+     R("Understanding Deep Learning (PDF gratuito)",L.udl,"Cap. 2 «Supervised learning»: modello, loss, training della regressione lineare.")],
+    "Il gradiente punta dove la funzione cresce di più. Per minimizzare la loss ci si sposta nella direzione opposta, con un passo pari al learning rate.",
+    "Una regressione lineare allenata con un ciclo scritto da te. Vedi cosa succede quando il learning rate è troppo piccolo o troppo grande.",
+    ["Su carta: scrivi la loss MSE di y = w·x + b su N punti e deriva ∂L/∂w e ∂L/∂b.",
+     "Genera 200 punti con y = 3x + 2 + rumore N(0; 0,5). Allena w e b per 200 epoche con lr 0,1 e fai il grafico della loss per epoca.",
+     "Ripeti con lr 0,001 e con un lr che fa divergere la loss (trovalo tu). Metti le tre curve nello stesso grafico, asse y logaritmico.",
+     "Versione vettoriale con 5 feature: X di shape (N,5), w di shape (5,). Prima di eseguire scrivi in un commento la shape di ogni gradiente."],
+    "Con lr 0,1 ottieni w ≈ 3 e b ≈ 2, e sai spiegare in una frase perché il lr grande diverge.")],
+  check:["Scrivi la chain rule per f(g(h(x))).","Perché un learning rate troppo alto fa divergere la loss?","In che direzione punta il gradiente e perché si va nella direzione opposta?"]},
+
+ {t:"Probabilità, MLE, softmax e cross-entropy",goal:"Capire perché la cross-entropy è una log-verosimiglianza e derivare a mano il gradiente softmax + cross-entropy.",
+  parts:[
+   P("Probabilità e massima verosimiglianza",
+    [R("Seeing Theory","https://seeing-theory.brown.edu/","Capitoli 1 e 3: probabilità di base e distribuzioni. Interattivo, ~15 min."),
+     R("Understanding Deep Learning",L.udl,"Cap. 5 «Loss functions» §5.1–5.3: il ricettario MLE → loss. È il testo chiave di oggi.")],
+    "Allenare un modello vuol dire scegliere i parametri che rendono più probabili i dati osservati. La loss è il logaritmo negativo di quella probabilità.",
+    "Ricavi una loss a partire da una distribuzione, prima con una moneta e poi con la regressione. Così la MSE e la cross-entropy smettono di sembrare scelte arbitrarie.",
+    ["Simula 100 lanci di una moneta con p = 0,7. Scrivi su carta la log-verosimiglianza in funzione di p e trova il massimo ponendo la derivata a zero.",
+     "Fai il grafico della log-verosimiglianza per p tra 0,01 e 0,99: il massimo deve cadere sulla frequenza osservata.",
+     "Su carta: mostra che, con rumore gaussiano a varianza fissa, la NLL della regressione è la MSE più una costante.",
+     "Scrivi la NLL di una variabile categoriale con K classi e verifica che coincide con la cross-entropy con target one-hot."],
+    "Il massimo trovato a mano coincide con il grafico e sai spiegare perché MSE e gaussiana sono la stessa scelta."),
+   P("Softmax, cross-entropy, gradient check",
+    [R("d2l — Softmax regression","https://d2l.ai/chapter_linear-classification/softmax-regression.html","Softmax, cross-entropy, derivata rispetto ai logit."),
+     R("CS231n — Gradient checks","https://cs231n.github.io/neural-networks-3/#gradcheck","Differenze centrali, errore relativo, insidie.")],
+    "Il gradiente di softmax + cross-entropy rispetto ai logit è p − y. La softmax va calcolata sottraendo il massimo, altrimenti exp va in overflow.",
+    "Un classificatore completo in NumPy, con il gradiente derivato da te e verificato numericamente.",
+    ["Su carta: deriva ∂L/∂z per softmax + cross-entropy fino ad arrivare a p − y.",
+     "Scrivi <code>softmax(z)</code> stabile, sottraendo il massimo per riga. Provala con logit intorno a 1000: la versione ingenua dà <code>nan</code>, la tua no.",
+     "Gradient check con differenze centrali su 10 elementi a caso della matrice dei pesi W.",
+     "Allena una softmax regression su <code>sklearn.datasets.load_digits</code> (split 80/20) con discesa del gradiente a batch completo e stampa l'accuracy di test."],
+    "Gradient check sotto 1e-6 e accuracy di test sopra il 90%.")],
+  check:["Perché minimizzare la cross-entropy equivale a massimizzare la verosimiglianza?","Perché nella softmax si sottrae il massimo dei logit?","Perché le differenze centrali sono più precise di quelle in avanti?"]},
+
+ {t:"micrograd: autograd scritto da te",goal:"Ricostruire da un file vuoto un motore di autograd scalare con backward in ordine topologico.",
+  parts:[
+   P("La backpropagation su un grafo",
+    [R("CS231n — Backpropagation, intuitions","https://cs231n.github.io/optimization-2/","Circuiti, gate locali, pattern nel flusso del gradiente."),
+     R("Understanding Deep Learning",L.udl,"Cap. 7 §7.1–7.4: il calcolo dei gradienti e l'algoritmo di backpropagation.")],
+    "Ogni nodo conosce solo il proprio gradiente locale. La backpropagation moltiplica i gradienti locali procedendo dal fondo del grafo verso l'inizio.",
+    "Prima di scrivere il motore, fai a mano esattamente quello che il motore dovrà fare.",
+    ["Disegna il grafo di L = (tanh(w1·x1 + w2·x2 + b) − y)² con x1 = 2, x2 = 0, w1 = −3, w2 = 1, b = 6,88, y = 1.",
+     "Forward: scrivi il valore di ogni nodo sul disegno.",
+     "Backward: scrivi accanto a ogni nodo ∂L/∂nodo, partendo da L e tornando indietro.",
+     "Verifica in PyTorch con tensori <code>requires_grad=True</code> e <code>L.backward()</code>."],
+    "Tutti i gradienti calcolati a mano coincidono con PyTorch fino alla terza cifra decimale."),
+   P("La classe Value",
+    [R("Karpathy — Zero to Hero, lezione 1 (micrograd)",L.z2h,"Guarda a 1,5x la parte centrale, in cui costruisce la classe Value e il backward automatico. Appunti su carta, poi chiudi il video."),
+     R("micrograd (repo)","https://github.com/karpathy/micrograd","Da aprire solo DOPO aver scritto la tua versione.")],
+    "Ogni operazione crea un nodo che ricorda i propri genitori e una funzione _backward. Il backward globale chiama le _backward in ordine topologico inverso.",
+    "Scrivi il tuo motore di autograd a video chiuso. È il pezzo di codice più importante del modulo.",
+    ["Classe <code>Value</code> con <code>data</code>, <code>grad</code>, <code>_prev</code> e <code>_backward</code>. Operatori <code>+ − * / **</code>, più <code>tanh</code>, <code>exp</code>, <code>relu</code>. Gestisci anche <code>2 * v</code> e <code>v + 1</code> (<code>__radd__</code>, <code>__rmul__</code>).",
+     "Metodo <code>backward()</code>: ordinamento topologico con una DFS, <code>grad = 1</code> sull'uscita, poi le <code>_backward</code> in ordine inverso. I gradienti si accumulano con <code>+=</code>.",
+     "Test 1: rifai l'espressione della parte 1 con <code>Value</code> e confronta con PyTorch.",
+     "Test 2: un'espressione in cui la stessa variabile compare più volte, per esempio <code>a*a + a*b + a</code>. Confronta con PyTorch.",
+     "Solo ora apri il repo micrograd e annota nella nota Feynman cosa avevi fatto in modo diverso."],
+    "Entrambi i test passano. Il test 2 è quello che fallisce se assegni il gradiente invece di accumularlo.")],
+  check:["Perché la backpropagation procede in ordine topologico inverso?","Perché i gradienti si accumulano con += invece di essere assegnati?","Quale gradiente locale ha tanh? E relu nel punto 0?"]},
+
+ {t:"Un MLP sopra il tuo micrograd",goal:"Allenare una piccola rete neurale usando solo il tuo motore di autograd.",
+  parts:[
+   P("Neuroni, strati, MLP",
+    [R("3Blue1Brown — Neural Networks","https://www.3blue1brown.com/topics/neural-networks","Capitoli 1–2: cos'è una rete e cosa fa la discesa del gradiente."),
+     R("Understanding Deep Learning",L.udl,"Cap. 3 §3.1–3.3: reti shallow.")],
+    "Un neurone è un prodotto scalare più un bias, seguito da una non linearità. Uno strato è un insieme di neuroni con lo stesso input.",
+    "Costruisci le classi della rete sopra il tuo <code>Value</code>, senza ancora allenare nulla.",
+    ["Classe <code>Neuron(nin)</code> con pesi <code>Value</code> casuali in [−1, 1] e un bias; <code>__call__</code> restituisce tanh(w·x + b).",
+     "Classi <code>Layer(nin, nout)</code> e <code>MLP(nin, [n1, n2, …])</code>, ciascuna con un metodo <code>parameters()</code>.",
+     "Verifica che <code>MLP(2, [16, 16, 1])</code> ha 337 parametri. Prima calcola il numero su carta."],
+    "Il conteggio su carta e quello del codice coincidono: 337."),
+   P("Training su make_moons",
+    [R("3Blue1Brown — Neural Networks","https://www.3blue1brown.com/topics/neural-networks","Capitolo 3: backpropagation intuitiva."),
+     R("Understanding Deep Learning",L.udl,"Cap. 4 §4.1–4.3: perché la profondità aiuta.")],
+    "Il ciclo di training ha sempre gli stessi passi: forward, loss, azzerare i gradienti, backward, aggiornamento dei parametri.",
+    "Alleni la rete con il tuo autograd e vedi il confine di decisione diventare curvo.",
+    ["Dati: <code>make_moons(n_samples=100, noise=0.1)</code>, con etichette trasformate in −1 e +1.",
+     "Loss: hinge media max(0, 1 − y·ŷ) più una penalità L2 di 1e-4 sui pesi. SGD con lr che scende da 1,0 a 0,1 in 100 step.",
+     "Ogni 10 step stampa loss e accuracy.",
+     "Disegna il confine di decisione valutando la rete su una griglia 50×50."],
+    "Accuracy vicina al 100% e confine curvo che separa le due mezzelune.")],
+  check:["Quanti parametri ha un MLP 2→16→16→1?","Cosa succede al confine di decisione senza attivazioni non lineari?"]}
+ ],
+ deliverable:"<code>w01_math_autograd/</code>: regressione in NumPy, softmax + cross-entropy con gradient check, micrograd scritto da te, MLP su make_moons con grafico del confine.",
+ exam:["Disegna il grafo computazionale di L = (w·x + b − y)² e calcola tutti i gradienti.","Perché la backpropagation va in ordine topologico inverso?","Perché i gradienti si accumulano (+=) invece di essere assegnati?","Deriva il gradiente di softmax + cross-entropy rispetto ai logit.","Cos'è un gradient check e perché si usano le differenze centrali?"]},
+
+{n:2,title:"Fondamenti di PyTorch",
+ why:"È lo strumento di lavoro: devi conoscerlo come conosci pandas, senza cercare ogni riga.",
+ days:[
+ {t:"Tensori: shape, stride, view, broadcasting",goal:"Manipolare tensori senza cicli e sapere quando una view condivide memoria.",
+  parts:[
+   P("Operazioni sui tensori senza cicli",
+    [R("PyTorch — Tensors","https://pytorch.org/tutorials/beginner/basics/tensorqs_tutorial.html","Creazione, attributi, operazioni, bridge con NumPy."),
+     R("d2l — Data manipulation","https://d2l.ai/chapter_preliminaries/ndarray.html","Indicizzazione, broadcasting, risparmio di memoria.")],
+    "Quasi ogni ciclo su un tensore si può sostituire con indicizzazione, broadcasting o <code>einsum</code>, ed è molto più veloce.",
+    "Un file di esercizi, ciascuno controllato da un <code>assert</code> contro una versione lenta con i cicli.",
+    ["Crea <code>ex_tensori.py</code> con 12 funzioni senza cicli: diagonale senza <code>diag</code>; one-hot da un vettore di indici; distanze euclidee a coppie tra (n,d) e (m,d); normalizzazione di ogni riga a norma 1; logit della classe corretta con <code>gather</code>; azzerare i valori sotto una soglia con <code>masked_fill</code>; top-3 per riga; conteggio delle classi con <code>bincount</code>; matmul batch con <code>einsum</code>; traccia con <code>einsum</code>; prodotto esterno; media mobile con <code>unfold</code>.",
+     "Per ciascuna scrivi la versione lenta con i cicli e un <code>assert torch.allclose(...)</code> su input casuali.",
+     "Misura con <code>time.perf_counter</code> quanto è più veloce la versione senza cicli sulle distanze a coppie con n = m = 1000."],
+    "12 assert verdi e nessun <code>for</code> nelle versioni veloci."),
+   P("Stride, view e memoria",
+    [R("PyTorch — Tensor Views","https://pytorch.org/docs/stable/tensor_view.html","Quali operazioni restituiscono una view e cosa significa contiguous."),
+     R("Edward Yang — PyTorch internals","http://blog.ezyang.com/2019/05/pytorch-internals/","Solo la prima parte: tensori, stride, storage.")],
+    "Un tensore è uno storage più shape e stride. <code>transpose</code> cambia solo gli stride; <code>view</code> funziona solo se gli stride lo permettono.",
+    "Guardi dentro i tensori per capire quando due tensori condividono memoria e quando PyTorch copia i dati.",
+    ["Per 5 tensori (2D, 3D e uno slice) prevedi su carta gli stride, poi stampa <code>shape</code>, <code>stride()</code> e <code>is_contiguous()</code>.",
+     "Ripeti dopo <code>transpose</code>, <code>permute</code> e <code>contiguous()</code>. Annota cosa cambia.",
+     "Trova un caso in cui <code>view</code> fallisce e <code>reshape</code> funziona. Con <code>data_ptr()</code> verifica se <code>reshape</code> ha copiato.",
+     "Dimostra che una view condivide memoria: modifica la view e stampa il tensore originale."],
+    "Previsioni degli stride corrette e un esempio scritto di view che fallisce, con la spiegazione.")],
+  check:["Quando view fallisce e perché?","Cosa sono gli stride di un tensore (2,3) contiguo?","Che differenza c'è tra a.T e a.transpose(0,1) per un tensore 3D?"]},
+
+ {t:"torch.autograd",goal:"Capire il grafo dinamico di PyTorch e scrivere una funzione con backward personalizzato.",
+  parts:[
+   P("Il grafo dinamico",
+    [R("PyTorch — Automatic differentiation","https://pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html","requires_grad, grafo, disabilitare il tracking."),
+     R("PyTorch — Autograd mechanics","https://pytorch.org/docs/stable/notes/autograd.html","Come viene costruito e liberato il grafo, operazioni in-place.")],
+    "PyTorch costruisce il grafo durante il forward e lo libera dopo il backward. <code>detach</code> e <code>no_grad</code> servono a escludere pezzi di calcolo dal grafo.",
+    "Rifai la regressione del modulo 1 con autograd e provochi apposta gli errori tipici.",
+    ["Regressione lineare con <code>w</code> e <code>b</code> a <code>requires_grad=True</code>. Al primo step confronta i gradienti con quelli del tuo micrograd sugli stessi dati.",
+     "Chiama <code>backward()</code> due volte di seguito: copia l'errore nel file di note. Poi ripeti con <code>retain_graph=True</code> e osserva che i gradienti raddoppiano.",
+     "Con <code>y = a*b + (a*c).detach()</code> prevedi su carta <code>a.grad</code> e poi verifica.",
+     "Scrivi in 3 righe la differenza tra <code>torch.no_grad()</code> e <code>detach()</code>, con un esempio per ciascuno."],
+    "Gradienti uguali a micrograd e i due errori riprodotti e spiegati nelle note."),
+   P("Una Function con backward personalizzato",
+    [R("d2l — Automatic differentiation","https://d2l.ai/chapter_preliminaries/autograd.html","Esempi brevi, inclusa la differenziazione di controlli di flusso."),
+     R("PyTorch — Extending autograd","https://pytorch.org/docs/stable/notes/extending.html","Sezione su torch.autograd.Function: ctx, save_for_backward.")],
+    "Una <code>torch.autograd.Function</code> definisce forward e backward a mano. <code>gradcheck</code> la confronta con le differenze finite.",
+    "Scrivi una sigmoide con il backward fatto da te e verifichi che <code>gradcheck</code> trova gli errori.",
+    ["<code>MySigmoid(torch.autograd.Function)</code>: nel forward salva l'uscita con <code>ctx.save_for_backward</code>; nel backward restituisci <code>grad_out * s * (1 − s)</code>.",
+     "Verifica con <code>torch.autograd.gradcheck</code> su un input <code>float64</code> di shape (4,5).",
+     "Introduci un bug di proposito (togli il fattore (1 − s)) e controlla che <code>gradcheck</code> fallisca. Poi correggi.",
+     "Prova un'operazione in-place che rompe il grafo, per esempio <code>s = x.sigmoid(); s.mul_(2); s.sum().backward()</code> quando <code>s</code> serve al backward. Copia l'errore e spiegalo."],
+    "<code>gradcheck</code> restituisce <code>True</code> sulla versione corretta e fallisce su quella con il bug.")],
+  check:["Cosa fa detach e quando serve?","Perché il secondo backward fallisce senza retain_graph?","Che differenza c'è tra no_grad e detach?"]},
+
+ {t:"nn.Module, Parameter, optim",goal:"Scrivere da zero i mattoni di torch.nn e un ottimizzatore, poi verificarli contro quelli ufficiali.",
+  parts:[
+   P("nn.Module e nn.Parameter",
+    [R("PyTorch — Build the neural network","https://pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html","nn.Module, layer, parametri."),
+     R("nn.Module (documentazione)","https://pytorch.org/docs/stable/generated/torch.nn.Module.html","register_buffer, named_parameters, state_dict.")],
+    "Un <code>nn.Module</code> registra in automatico i <code>nn.Parameter</code> e i sottomoduli assegnati come attributi. I buffer finiscono nello <code>state_dict</code> ma non vengono ottimizzati.",
+    "Riscrivi i tre moduli più usati e dimostri che si comportano come quelli ufficiali.",
+    ["<code>MyLinear(nin, nout)</code> con <code>nn.Parameter</code> e inizializzazione Kaiming uniforme; <code>MyReLU</code>; <code>MySequential(*mods)</code>.",
+     "Costruisci <code>MySequential(MyLinear(10,32), MyReLU(), MyLinear(32,3))</code> e l'equivalente con <code>nn.Sequential</code>. Copia i pesi dal tuo modello a quello ufficiale.",
+     "Su un batch casuale verifica con <code>allclose</code> che uscite e gradienti di tutti i parametri sono uguali.",
+     "Aggiungi un buffer <code>n_calls</code> con <code>register_buffer</code> e verifica che compare nello <code>state_dict</code> ma non in <code>parameters()</code>."],
+    "Uscite e gradienti identici e il buffer al posto giusto."),
+   P("Un ottimizzatore scritto da te",
+    [R("PyTorch — Optimizing model parameters","https://pytorch.org/tutorials/beginner/basics/optimization_tutorial.html","Il ciclo di training ufficiale."),
+     R("torch.optim (documentazione)","https://pytorch.org/docs/stable/optim.html","Come è fatto un Optimizer: param_groups e state.")],
+    "Un ottimizzatore tiene i parametri in <code>param_groups</code> e la memoria per parametro (per esempio il momentum) in <code>state</code>.",
+    "SGD con momentum come vera sottoclasse di <code>torch.optim.Optimizer</code>, intercambiabile con quella ufficiale.",
+    ["<code>MySGD(params, lr, momentum=0)</code> sottoclasse di <code>torch.optim.Optimizer</code>, con il buffer di momentum in <code>self.state[p]</code>.",
+     "Allena due copie identiche del modello della parte 1 per 100 step, una con <code>MySGD</code> e una con <code>torch.optim.SGD</code>, stesso seed e stessi batch.",
+     "Verifica con <code>allclose</code> che i pesi finali coincidono.",
+     "Stampa lo <code>state_dict()</code> dei due ottimizzatori e annota cosa contiene."],
+    "Pesi uguali dopo 100 step, con e senza momentum.")],
+  check:["Perché un tensore deve essere nn.Parameter per comparire in model.parameters()?","A cosa serve register_buffer?","Cosa contiene lo state_dict di SGD con momentum?"]},
+
+ {t:"Dataset, DataLoader e il ciclo di training completo",goal:"Un ciclo train/validation pulito, con metriche ed early stopping, scritto a memoria.",
+  parts:[
+   P("Dataset e DataLoader",
+    [R("PyTorch — Datasets & DataLoaders","https://pytorch.org/tutorials/beginner/basics/data_tutorial.html","Dataset custom, trasformazioni."),
+     R("torch.utils.data (documentazione)","https://pytorch.org/docs/stable/data.html","Sampler, collate_fn, num_workers, pin_memory.")],
+    "Il <code>Dataset</code> sa restituire un elemento. Il <code>DataLoader</code> li raggruppa in batch con la <code>collate_fn</code> e può caricarli in processi paralleli.",
+    "Leggi FashionMNIST dai file grezzi, senza <code>torchvision.datasets</code>, così vedi cosa c'è sotto.",
+    ["Scarica i 4 file <code>.gz</code> di FashionMNIST. Leggili con <code>gzip</code> e <code>np.frombuffer</code>: le immagini hanno un header di 16 byte, le etichette di 8.",
+     "Classe <code>FashionMNISTRaw(Dataset)</code> che restituisce (tensore float 1×28×28 in [0,1], etichetta).",
+     "Scrivi una <code>collate_fn</code> tua che impila immagini ed etichette, e verifica che dà lo stesso risultato di quella di default.",
+     "Misura il tempo di un'epoca di sola lettura con <code>num_workers</code> = 0, 2, 4."],
+    "Visualizzi 16 immagini con l'etichetta giusta e hai la tabella dei tempi."),
+   P("Il ciclo di training completo",
+    [R("PyTorch — Optimizing model parameters","https://pytorch.org/tutorials/beginner/basics/optimization_tutorial.html","Rileggi solo la sezione «Full implementation», poi chiudi.")],
+    "Training e validazione sono due cicli diversi: in validazione niente gradienti, niente dropout e niente shuffle.",
+    "Scrivi il ciclo a memoria. Lo riuserai, migliorato, per tutto il programma.",
+    ["Modello MLP 784→256→10. Funzioni <code>train_one_epoch</code> ed <code>evaluate</code>, che restituiscono loss e accuracy medie.",
+     "Validation set: 10% del training, separato con un seed fisso.",
+     "Early stopping con pazienza 3 sulla loss di validazione. Salva il miglior modello.",
+     "Scrivi ogni epoca in un file CSV (epoca, train_loss, val_loss, val_acc) e fai il grafico delle curve."],
+    "Il codice è scritto senza guardare template e la val_acc supera l'85%.")],
+  check:["Cosa fa collate_fn di default?","Quando num_workers > 0 peggiora le cose?","Perché si mescola il training set ma non il validation set?"]},
+
+ {t:"GPU, checkpoint, riproducibilità",goal:"Portare lo stesso codice su GPU e riprendere un training interrotto in modo identico.",
+  parts:[
+   P("GPU e misura dei tempi",
+    [R("PyTorch — CUDA semantics","https://pytorch.org/docs/stable/notes/cuda.html","Device, esecuzione asincrona, sincronizzazione per misurare i tempi.")],
+    "Le operazioni su GPU sono asincrone. Senza <code>torch.cuda.synchronize()</code> misuri il tempo di lancio delle operazioni, non quello di esecuzione.",
+    "Sposti il ciclo della lezione precedente su GPU e misuri bene i tempi.",
+    ["Aggiungi una variabile <code>device</code> e sposta modello e batch con <code>.to(device)</code>.",
+     "Misura il tempo per epoca su CPU e su GPU.",
+     "Misura il tempo di 100 matmul 4096×4096 su GPU, prima senza e poi con <code>synchronize()</code>. Annota la differenza."],
+    "Hai una tabella CPU vs GPU e sai spiegare perché la misura senza synchronize è sbagliata."),
+   P("Checkpoint e riproducibilità",
+    [R("PyTorch — Save and load the model","https://pytorch.org/tutorials/beginner/basics/saveloadrun_tutorial.html","state_dict vs modello intero."),
+     R("PyTorch — Reproducibility","https://pytorch.org/docs/stable/notes/randomness.html","Seed, algoritmi deterministici.")],
+    "Per riprendere un training identico servono modello, ottimizzatore, epoca e stato di tutti i generatori casuali.",
+    "Interrompi un training a metà e lo riprendi: la curva deve proseguire come se non lo avessi mai fermato.",
+    ["Salva un checkpoint con modello, ottimizzatore, epoca e stato RNG di <code>torch</code>, <code>numpy</code> e <code>random</code>.",
+     "Allena 6 epoche di fila. Poi allena 3 epoche, ferma, ricarica il checkpoint e allena altre 3: confronta le due curve.",
+     "Trasforma il tutto in <code>train.py</code> con <code>argparse</code> (lr, epoche, batch size, percorso del checkpoint, <code>--resume</code>)."],
+    "Le due curve sono identiche fino all'ultima cifra stampata.")],
+  check:["Perché senza synchronize i tempi su GPU sono sbagliati?","Cosa devi salvare per riprendere un training in modo identico?"]}
+ ],
+ deliverable:"<code>w02_pytorch/train.py</code>: script di training riusabile con argomenti da CLI, checkpoint e ripresa, scritto senza template.",
+ exam:["Differenza tra view e reshape: quando view fallisce?","Cosa succede se dimentichi optimizer.zero_grad()?","Perché in validazione si usano sia model.eval() sia torch.no_grad()? Fanno la stessa cosa?","Cosa c'è dentro lo state_dict di un modello e di un ottimizzatore?","Elenca le 5 righe essenziali di un passo di training, nell'ordine giusto."]},
+
+{n:3,title:"Addestrare reti neurali da professionista",
+ why:"È ciò che separa chi lancia fit() da chi sa perché la loss non scende.",
+ days:[
+ {t:"Inizializzazione, attivazioni, gradienti che esplodono",goal:"Vedere con i propri grafici perché l'inizializzazione decide se una rete profonda impara.",
+  parts:[
+   P("Perché l'inizializzazione conta",
+    [R("d2l — Numerical stability and initialization","https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html","Vanishing/exploding, Xavier."),
+     R("CS231n — Setting up the network","https://cs231n.github.io/neural-networks-2/","Sezione sull'inizializzazione dei pesi.")],
+    "A ogni strato la varianza delle attivazioni viene moltiplicata per un fattore. Se il fattore è diverso da 1, dopo 10 strati le attivazioni esplodono o si spengono.",
+    "Guardi con gli istogrammi cosa succede alle attivazioni di una rete profonda con inizializzazioni diverse.",
+    ["MLP a 10 strati da 256 neuroni con tanh, senza training. Un batch di 1000 input N(0,1).",
+     "Inizializza i pesi con N(0,1), N(0; 0,01) e Xavier.",
+     "Per ogni inizializzazione: griglia di 10 istogrammi delle attivazioni (uno per strato) e percentuale di neuroni saturi (|tanh| > 0,97)."],
+    "Tre griglie di istogrammi e una frase per ciascuna su cosa succede."),
+   P("Kaiming e diagnostica del training",
+    [R("He et al. 2015 — Delving Deep into Rectifiers",AX("1502.01852"),"§2.2: derivazione dell'inizializzazione Kaiming."),
+     R("Karpathy — Zero to Hero, lezione 4 (makemore parte 3)",L.z2h,"La parte sulle statistiche di attivazioni e gradienti per strato.")],
+    "Con ReLU metà dei neuroni si spegne, quindi la varianza va raddoppiata: da qui il 2 in Kaiming. Durante il training si guardano i gradienti e il rapporto aggiornamento/dato.",
+    "Passi a ReLU, applichi Kaiming e misuri gli indicatori che Karpathy usa per capire se una rete è sana.",
+    ["Stessa rete con ReLU: istogrammi con Xavier e con Kaiming. Confrontali.",
+     "Allena 500 step su FashionMNIST. Verifica che la loss iniziale sia vicina a ln(10) ≈ 2,30.",
+     "Ogni 50 step registra, per ogni strato, std(grad)/std(peso) e il rapporto update-to-data (lr·std(grad)/std(peso)). Fai il grafico in scala log10.",
+     "Annota se il rapporto si stabilizza intorno a 1e-3, come suggerisce Karpathy."],
+    "Loss iniziale ≈ 2,30 e un grafico dell'update-to-data ratio per strato.")],
+  check:["Perché N(0,1) satura le tanh in una rete profonda?","Da dove viene il fattore 2 nell'inizializzazione Kaiming?","Cosa dovrebbe valere la loss iniziale per 10 classi?"]},
+
+ {t:"Ottimizzatori scritti a mano",goal:"Implementare SGD, Momentum, RMSProp, Adam e AdamW e capire la differenza tra L2 e weight decay.",
+  parts:[
+   P("SGD, Momentum, RMSProp",
+    [R("Understanding Deep Learning",L.udl,"Cap. 6 «Fitting models» §6.1–6.4."),
+     R("Sebastian Ruder — An overview of gradient descent optimization algorithms","https://www.ruder.io/optimizing-gradient-descent/","Sezioni su Momentum e RMSprop.")],
+    "Il momentum accumula una media dei gradienti passati. RMSProp divide ogni passo per la radice di una media dei gradienti al quadrato.",
+    "Implementi tre ottimizzatori e li guardi muoversi su una superficie difficile.",
+    ["Tre sottoclassi di <code>torch.optim.Optimizer</code>: SGD, Momentum, RMSProp.",
+     "Funzione di Rosenbrock f(x,y) = (1−x)² + 100(y−x²)², partenza da (−1,5; 2).",
+     "Fai 2000 step con ciascuno e disegna le traiettorie sopra le curve di livello, nello stesso grafico.",
+     "Confronta i pesi con <code>torch.optim.SGD</code> e <code>torch.optim.RMSprop</code> dopo 100 step su un piccolo MLP (<code>allclose</code>)."],
+    "Tre traiettorie leggibili e l'equivalenza con PyTorch verificata."),
+   P("Adam e AdamW",
+    [R("Kingma & Ba — Adam",AX("1412.6980"),"Algoritmo 1 e bias correction (§2–3)."),
+     R("Loshchilov & Hutter — Decoupled Weight Decay (AdamW)",AX("1711.05101"),"§2 e Algoritmo 2.")],
+    "Adam combina momentum e RMSProp e corregge il bias delle medie nei primi step. AdamW applica il weight decay direttamente ai pesi, fuori dalla media adattiva.",
+    "Implementi Adam e AdamW e misuri la differenza tra L2 e weight decay disaccoppiato.",
+    ["Adam e AdamW come sottoclassi di <code>torch.optim.Optimizer</code>. Verifica contro <code>torch.optim.Adam</code> e <code>AdamW</code> dopo 100 step.",
+     "Aggiungi Adam e AdamW al grafico di Rosenbrock.",
+     "Su FashionMNIST, 3 epoche: Adam con L2 = 1e-2 sommata alla loss vs AdamW con weight_decay = 1e-2. Confronta la norma dei pesi e l'accuracy.",
+     "Togli la bias correction da Adam e guarda la grandezza dei primi 10 aggiornamenti."],
+    "Equivalenza con PyTorch verificata e una tabella Adam+L2 vs AdamW.")],
+  check:["Perché Adam ha bisogno della bias correction nei primi step?","Perché Adam + L2 non equivale ad AdamW?","Cosa accumula il momentum, fisicamente?"]},
+
+ {t:"Learning rate schedule e normalizzazione",goal:"Saper scegliere un learning rate con metodo e scrivere BatchNorm e LayerNorm da zero.",
+  parts:[
+   P("Schedule e LR finder",
+    [R("Smith — Cyclical Learning Rates",AX("1506.01186"),"§3.3: il LR range test (LR finder)."),
+     R("Smith & Topin — Super-Convergence (one-cycle)",AX("1708.07120"),"Solo l'idea della policy one-cycle.")],
+    "Il LR finder aumenta il learning rate in modo esponenziale e guarda dove la loss scende più in fretta. Warmup e cosine evitano passi enormi all'inizio e passi inutili alla fine.",
+    "Scrivi lo schedule che userai fino al pretraining e uno strumento per scegliere il learning rate.",
+    ["Funzione <code>lr_at(step, max_lr, warmup, total)</code>: warmup lineare e poi cosine decay fino a 0,1·max_lr. Grafico del LR per step.",
+     "Usala con <code>torch.optim.lr_scheduler.LambdaLR</code>.",
+     "LR finder scritto da te: 200 step con LR da 1e-7 a 10 in scala esponenziale, loss smussata, stop quando la loss supera 4 volte il minimo.",
+     "Grafico loss vs LR (asse x logaritmico) su FashionMNIST. Scegli il LR e scrivi il motivo."],
+    "Un grafico dello schedule e un LR scelto con una motivazione scritta."),
+   P("BatchNorm e LayerNorm da zero",
+    [R("Ioffe & Szegedy — Batch Normalization",AX("1502.03167"),"Algoritmo 1 e §3.1 (inferenza)."),
+     R("d2l — Batch normalization","https://d2l.ai/chapter_convolutional-modern/batch-norm.html","Implementazione da zero commentata."),
+     R("Ba et al. — Layer Normalization",AX("1607.06450"),"§3: differenza rispetto a BatchNorm.")],
+    "BatchNorm normalizza lungo il batch e in eval usa le medie mobili. LayerNorm normalizza lungo le feature di ogni esempio, quindi non dipende dal batch.",
+    "Scrivi i due layer di normalizzazione e li confronti con quelli ufficiali, in train e in eval.",
+    ["<code>MyBatchNorm1d</code> con gamma, beta, <code>running_mean</code> e <code>running_var</code> come buffer, momentum 0,1, eps 1e-5.",
+     "Confronta con <code>nn.BatchNorm1d</code> in <code>train()</code> per 5 batch, poi in <code>eval()</code>. Attenzione: la running_var usa la varianza non distorta.",
+     "<code>MyLayerNorm</code> e confronto con <code>nn.LayerNorm</code>.",
+     "Prova BatchNorm con batch size 2 e annota cosa succede alla loss."],
+    "Uscite identiche a PyTorch in train e in eval per entrambi i layer.")],
+  check:["Perché si fa warmup con i Transformer?","Cosa cambia in BatchNorm tra train ed eval?","Perché LayerNorm non dipende dal batch?"]},
+
+ {t:"Regolarizzazione, mixed precision, tracking degli esperimenti",goal:"Usare dropout, label smoothing, AMP, clipping e accumulo dei gradienti sapendo cosa fanno.",
+  parts:[
+   P("Dropout e label smoothing",
+    [R("Understanding Deep Learning",L.udl,"Cap. 9 «Regularization» §9.1–9.3."),
+     R("Srivastava et al. — Dropout (JMLR)","https://jmlr.org/papers/v15/srivastava14a.html","§2–4: motivazione e modello.")],
+    "Il dropout invertito spegne neuroni a caso in training e divide per (1−p), così in eval non serve scalare. Il label smoothing toglie un po' di probabilità alla classe corretta per evitare logit enormi.",
+    "Scrivi le due regolarizzazioni e le confronti con le versioni ufficiali.",
+    ["<code>MyDropout(p)</code> invertito. Su un tensore di uno, con p = 0,3, verifica che la media resta circa 1 in training e che in eval l'uscita è uguale all'ingresso.",
+     "Cross-entropy con label smoothing scritta da te. Confronta con <code>F.cross_entropy(..., label_smoothing=0.1)</code>.",
+     "MLP grande su 5000 esempi di FashionMNIST: senza regolarizzazione, con dropout 0,3, con label smoothing 0,1. Curve train/val delle tre varianti nello stesso grafico."],
+    "Equivalenze verificate e un grafico in cui si vede il gap train/val ridursi."),
+   P("Mixed precision, clipping, accumulo dei gradienti",
+    [R("Micikevicius et al. — Mixed Precision Training",AX("1710.03740"),"§3: master weights fp32 e loss scaling."),
+     R("PyTorch — Automatic Mixed Precision","https://pytorch.org/docs/stable/amp.html","autocast, GradScaler, bf16."),
+     R("Weights & Biases — Quickstart","https://docs.wandb.ai/quickstart","Oppure MLflow tracking: https://mlflow.org/docs/latest/. Scegline uno e tienilo.")],
+    "fp16 ha poca gamma e serve il loss scaling. bf16 ha la stessa gamma di fp32 e non ne ha bisogno. L'accumulo dei gradienti simula un batch più grande sommando più micro-batch prima dello step.",
+    "Misuri cosa guadagni con la mixed precision e verifichi numericamente l'accumulo dei gradienti.",
+    ["Stesso modello in fp32, fp16 con <code>GradScaler</code> e bf16. Per ciascuno: tempo per step e <code>torch.cuda.max_memory_allocated()</code>. Tabella.",
+     "Accumulo: gradiente di un batch da 256 vs somma di 4 micro-batch da 64 con la loss divisa per 4. Verifica con <code>allclose</code>.",
+     "Aggiungi <code>clip_grad_norm_(…, 1.0)</code> e registra la norma del gradiente prima del clipping.",
+     "Registra queste run nello strumento di tracking scelto."],
+    "Tabella fp32/fp16/bf16, accumulo verificato e run visibili nel tracker.")],
+  check:["Perché il dropout scala le attivazioni in training?","Perché bf16 non ha bisogno del GradScaler?","Quando conviene l'accumulo dei gradienti?"]},
+
+ {t:"La ricetta di Karpathy",goal:"Applicare un metodo sistematico di debug del training e scrivere un report di esperimenti controllati.",
+  parts:[
+   P("La ricetta",
+    [R("Karpathy — A Recipe for Training Neural Networks","http://karpathy.github.io/2019/04/25/recipe/","Leggilo tutto, con carta e penna.")],
+    "Si parte sempre dal semplice: guardare i dati, una baseline stupida, la loss iniziale giusta, overfit di un batch. Solo dopo si aggiunge complessità, un passo alla volta.",
+    "Applichi i primi passi della ricetta a una piccola CNN su CIFAR-10.",
+    ["Visualizza 25 immagini di CIFAR-10 con le etichette.",
+     "Piccola CNN (2 conv + 2 fully connected). Verifica che la loss iniziale sia ≈ ln(10) ≈ 2,30.",
+     "Overfit di un singolo batch da 32: la loss deve arrivare sotto 0,01. Se non ci arriva c'è un bug.",
+     "Allena 5 epoche sul dataset completo: è la baseline."],
+    "Loss iniziale corretta, singolo batch overfittato e un numero di baseline."),
+   P("Report di esperimenti controllati",
+    [R("PyTorch — Performance tuning guide","https://pytorch.org/tutorials/recipes/recipes/tuning_guide.html","Le ottimizzazioni più comuni.")],
+    "Un esperimento controllato cambia una sola cosa rispetto alla baseline e riporta il risultato con un grafico e una conclusione.",
+    "Metti insieme in un report quello che hai misurato durante il modulo, più un esperimento nuovo sulla CNN.",
+    ["Sulla CNN della parte 1 fai un esperimento nuovo: con e senza BatchNorm, tutto il resto uguale.",
+     "Scrivi <code>w03_training/REPORT.md</code> con 6 sezioni: inizializzazione, ottimizzatore, LR schedule, normalizzazione, dropout, mixed precision. Usa i grafici già prodotti nelle lezioni precedenti.",
+     "Ogni sezione: cosa hai cambiato, grafico, una conclusione di una frase."],
+    "Il report ha 6 sezioni con grafico e conclusione.")],
+  check:["Perché overfittare un batch è il primo test?","La loss di validazione sale dopo 3 epoche: cosa provi, in che ordine?"]}
+ ],
+ deliverable:"<code>w03_training/REPORT.md</code> con 6 esperimenti controllati e i grafici, più gli ottimizzatori e le normalizzazioni scritti da te.",
+ exam:["Perché Adam ha bisogno della bias correction nei primi step?","Perché AdamW è diverso da Adam + L2?","BatchNorm in train vs eval: cosa cambia e perché con batch piccoli è un problema?","Perché si fa warmup del learning rate con i Transformer?","La loss di training scende ma quella di validazione sale dopo 3 epoche: elenca 4 interventi in ordine di priorità.","Perché «overfittare un batch» è il primo test da fare?"]},
+
+{n:4,title:"Computer Vision I: CNN e classificazione",
+ why:"Le convoluzioni sono il primo grande esempio di inductive bias. Le ritroverai in detection, segmentazione e diffusion.",
+ days:[
+ {t:"La convoluzione, a mano",goal:"Calcolare shape e campo recettivo di qualunque stack convoluzionale, e implementare conv2d in due modi.",
+  parts:[
+   P("Aritmetica della convoluzione",
+    [R("CS231n — Convolutional Neural Networks","https://cs231n.github.io/convolutional-networks/","La sezione sui layer convoluzionali e la formula delle dimensioni."),
+     R("Dumoulin & Visin — A guide to convolution arithmetic",AX("1603.07285"),"Cap. 2: stride, padding, dilatazione con figure.")],
+    "Uscita = ⌊(N + 2P − K)/S⌋ + 1. Ogni conv allarga il campo recettivo di (K−1) volte il prodotto degli stride precedenti.",
+    "Ti alleni sui conti che servono per leggere qualunque architettura CNN.",
+    ["Su carta: shape di uscita e numero di parametri per 5 conv diverse (varia kernel, stride, padding, canali). Includi conv 3→64, 3×3, con bias (1792 parametri).",
+     "Scrivi <code>conv_out(n, k, s, p)</code> e <code>receptive_field(layers)</code>, dove <code>layers</code> è una lista di (k, s).",
+     "Verifica <code>conv_out</code> contro <code>nn.Conv2d</code> su 5 configurazioni.",
+     "Calcola il campo recettivo di 2 conv 3×3 e di 1 conv 5×5, e il numero di parametri di entrambe con 64 canali."],
+    "Funzioni verificate e la risposta scritta alla domanda «perché due 3×3 invece di una 5×5»."),
+   P("conv2d da zero",
+    [R("Understanding Deep Learning",L.udl,"Cap. 10 §10.1–10.2."),
+     R("d2l — Convolutional Neural Networks","https://d2l.ai/chapter_convolutional-neural-networks/index.html","Cross-correlazione, padding e stride, canali multipli.")],
+    "Una conv si può scrivere come prodotto di matrici: si estraggono tutte le patch (im2col) e si moltiplicano per i filtri appiattiti.",
+    "Due implementazioni di conv2d, una lenta e chiara, una veloce come quelle vere.",
+    ["<code>conv2d_loop(x, w, b, stride, padding)</code> con cicli annidati su batch, canali di uscita, righe e colonne.",
+     "<code>conv2d_unfold</code> con <code>F.unfold</code> (im2col) e una matmul, poi <code>reshape</code> alla shape giusta.",
+     "Confronta entrambe con <code>F.conv2d</code> (<code>allclose</code>) su input (2,3,16,16) e pesi (8,3,3,3), con stride 1 e 2.",
+     "Misura i tempi delle tre versioni su input (16,3,64,64)."],
+    "Tre implementazioni uguali e una tabella dei tempi.")],
+  check:["Formula della dimensione di uscita di una conv.","Quanti parametri ha una conv 3→64, kernel 3×3, con bias?","Perché due conv 3×3 sono preferibili a una 5×5?"]},
+
+ {t:"Architetture storiche e il paper ResNet",goal:"Capire perché le reti molto profonde erano difficili da allenare e cosa risolvono le residual connection.",
+  parts:[
+   P("Da LeNet a VGG",
+    [R("d2l — Modern CNNs","https://d2l.ai/chapter_convolutional-modern/index.html","Sezioni su AlexNet e VGG.")],
+    "Le CNN classiche alternano conv e pooling: la risoluzione spaziale scende e i canali salgono.",
+    "Due architetture storiche, allenate in fretta per confrontarle.",
+    ["LeNet adattata a 3 canali e una piccola VGG (3 blocchi conv-conv-pool con 32, 64, 128 canali).",
+     "Prima del training conta i parametri di entrambe su carta e poi con il codice.",
+     "Allena entrambe 5 epoche su 10.000 immagini di CIFAR-10. Tabella: parametri, tempo, accuracy."],
+    "Tabella completa e conteggi su carta corretti."),
+   P("Il paper ResNet",
+    [R("He et al. — Deep Residual Learning (ResNet)",AX("1512.03385"),"§1, §3, Figura 2, Tabella 1. Leggi il paper, non un riassunto."),
+     R("Understanding Deep Learning",L.udl,"Cap. 11 §11.1–11.3.")],
+    "Il degradation problem: una rete plain più profonda ha più errore anche in training. Con y = F(x) + x il blocco deve imparare solo la differenza, e il gradiente ha una strada diretta.",
+    "Riproduci in piccolo la Figura 1 del paper.",
+    ["Rete «plain» a 20 strati conv e la stessa con skip connection ogni 2 strati (proiezione 1×1 quando cambiano i canali).",
+     "Allena entrambe 10 epoche su CIFAR-10 con gli stessi iperparametri.",
+     "Grafico dell'errore di training delle due reti, sovrapposto.",
+     "Stampa la norma del gradiente del primo strato nelle due reti."],
+    "Il grafico mostra la rete plain peggiore anche in training.")],
+  check:["Cosa risolve una residual connection, in termini di gradienti?","Cos'è il degradation problem descritto nel paper?","Quando la skip connection ha bisogno di una proiezione 1×1?"]},
+
+ {t:"ResNet-18 da zero su CIFAR-10",goal:"Superare il 90% di accuracy su CIFAR-10 con un modello scritto interamente da te.",
+  parts:[
+   P("Costruire ResNet-18",
+    [R("CIFAR-10","https://www.cs.toronto.edu/~kriz/cifar.html","Il dataset."),
+     R("He et al. — Deep Residual Learning (ResNet)",AX("1512.03385"),"Tabella 1: la configurazione a 18 strati.")],
+    "ResNet-18 ha 4 stadi da 2 BasicBlock ciascuno. Per immagini 32×32 lo stem diventa una conv 3×3 senza maxpool.",
+    "Scrivi il modello e lo controlli prima di spendere tempo di GPU.",
+    ["<code>BasicBlock(in_c, out_c, stride)</code> con conv-BN-ReLU-conv-BN, più la shortcut con proiezione 1×1 quando serve.",
+     "<code>ResNet18(num_classes=10)</code> con stem 3×3, stadi 64-128-256-512, average pooling globale.",
+     "Test: input (2,3,32,32) → uscita (2,10). Numero di parametri circa 11,2 milioni.",
+     "Overfit di un batch da 64 come test di sanità."],
+    "Shape e numero di parametri corretti, batch overfittato."),
+   P("Allenarla sopra il 90%",
+    [R("He et al. — Bag of Tricks for Image Classification",AX("1812.01187"),"§3–5: trucchi di training che fanno la differenza."),
+     R("torchvision — resnet.py","https://github.com/pytorch/vision/blob/main/torchvision/models/resnet.py","Da aprire solo DOPO aver scritto la tua versione.")],
+    "Su CIFAR contano più augmentation e schedule che l'architettura.",
+    "Il primo training serio del programma. Lanci la run e mentre gira confronti il tuo codice con torchvision.",
+    ["Augmentation: random crop 32 con padding 4 e flip orizzontale. Normalizzazione con media e std di CIFAR.",
+     "SGD momentum 0,9, weight decay 5e-4, OneCycle con max_lr scelto con il tuo LR finder, batch 128, 30 epoche, bf16.",
+     "Log su W&B o MLflow: loss, accuracy, LR.",
+     "Mentre gira: confronta il tuo codice con <code>resnet.py</code> di torchvision e annota 3 differenze."],
+    "Accuracy di test sopra il 90%. Se non ci arrivi, scrivi nel Log l'ipotesi su cosa manca.")],
+  check:["Perché per CIFAR si toglie il maxpool iniziale?","Quale trucco del paper Bag of Tricks ha dato di più nel tuo caso?"]},
+
+ {t:"Transfer learning e Grad-CAM",goal:"Scegliere tra feature extraction e fine-tuning e vedere dove guarda il modello.",
+  parts:[
+   P("Feature extraction e fine-tuning",
+    [R("PyTorch — Transfer learning tutorial","https://pytorch.org/tutorials/beginner/transfer_learning_tutorial.html","Feature extraction vs fine-tuning."),
+     R("d2l — Fine-tuning","https://d2l.ai/chapter_computer-vision/fine-tuning.html","Learning rate diversi per backbone e testa."),
+     R("timm (documentazione)","https://huggingface.co/docs/timm/index","Caricare backbone pre-addestrati e le loro trasformazioni.")],
+    "Con pochi dati si congela il backbone e si allena solo la testa. Con più dati si sblocca tutto, ma con un LR più basso sul backbone.",
+    "Tre strategie di transfer learning sullo stesso dataset.",
+    ["Oxford-IIIT Pets (37 classi) con <code>torchvision.datasets.OxfordIIITPet</code> e una ResNet-50 pre-addestrata, con le trasformazioni del pre-training.",
+     "Variante A: backbone congelato, solo la testa. Variante B: fine-tuning completo con un solo LR. Variante C: LR 10 volte più basso sul backbone.",
+     "3 epoche per variante. Tabella: accuracy, tempo, parametri addestrabili."],
+    "Tabella delle tre varianti e una frase su quale sceglieresti e perché."),
+   P("Grad-CAM",
+    [R("Selvaraju et al. — Grad-CAM",AX("1610.02391"),"§3: il metodo.")],
+    "Grad-CAM pesa le feature map dell'ultimo strato conv con la media dei gradienti della classe, somma e applica ReLU.",
+    "Implementi Grad-CAM con gli hook e lo usi per capire gli errori del modello.",
+    ["Registra un forward hook e un full backward hook sull'ultimo stadio conv della variante migliore.",
+     "Calcola la mappa: pesi = media spaziale dei gradienti, mappa = ReLU(somma pesata delle attivazioni), upsampling a 224×224.",
+     "Sovrapponi la mappa a 8 immagini, di cui 2 classificate male.",
+     "Per le 2 sbagliate scrivi un'ipotesi su cosa ha guardato il modello."],
+    "8 mappe leggibili e due ipotesi scritte.")],
+  check:["Quando congeli il backbone e quando no?","Grad-CAM in 4 passi.","Perché le trasformazioni di input devono essere quelle del pre-training?"]},
+
+ {t:"Metriche, dataset sbilanciati",goal:"Valutare un classificatore oltre l'accuracy e gestire classi sbilanciate.",
+  parts:[
+   P("Metriche di classificazione",
+    [R("scikit-learn — Classification metrics","https://scikit-learn.org/stable/modules/model_evaluation.html#classification-metrics","Confusion matrix, precision, recall, F1, medie macro e micro.")],
+    "Precision: quanti dei positivi predetti sono giusti. Recall: quanti dei positivi veri trovi. La media macro tratta tutte le classi allo stesso modo, la micro pesa per numero di esempi.",
+    "Scrivi le metriche e le verifichi contro scikit-learn.",
+    ["Funzioni tue: <code>confusion_matrix</code>, precision/recall/F1 per classe, macro e micro F1, top-k accuracy.",
+     "Applicale alla tua ResNet-18 su CIFAR-10 e confronta con <code>sklearn.metrics</code>.",
+     "Disegna la confusion matrix normalizzata e annota le 2 coppie di classi più confuse."],
+    "Numeri identici a scikit-learn."),
+   P("Classi sbilanciate",
+    [R("WeightedRandomSampler","https://pytorch.org/docs/stable/data.html#torch.utils.data.WeightedRandomSampler","Campionamento pesato.")],
+    "Con classi sbilanciate si può pesare la loss oppure campionare di più le classi rare. L'accuracy da sola nasconde il problema.",
+    "Crei uno sbilanciamento artificiale e confronti tre strategie.",
+    ["Da CIFAR-10 costruisci un training set con 5 classi complete e 5 ridotte a un decimo.",
+     "Tre run brevi (5 epoche, piccola CNN): niente, loss pesata con l'inverso della frequenza, <code>WeightedRandomSampler</code>.",
+     "Tabella con accuracy, macro F1 e recall delle classi rare."],
+    "Tabella completa e una frase su cosa nasconde l'accuracy.")],
+  check:["Perché l'accuracy inganna su dati sbilanciati?","Macro vs micro F1: quando conta la differenza?"]}
+ ],
+ deliverable:"ResNet-18 da zero su CIFAR-10 sopra il 90% + fine-tuning su Oxford Pets con Grad-CAM e metriche scritte da te.",
+ exam:["Input 3×224×224, conv con 64 filtri 7×7, stride 2, padding 3: shape di uscita e numero di parametri?","Cosa risolve una residual connection, in termini di gradienti?","Quando conviene congelare il backbone e quando fare fine-tuning completo?","Perché l'augmentation va applicata solo al training set?","Spiega Grad-CAM in 4 passi."]},
+
+{n:5,title:"Computer Vision II: detection, segmentazione, ViT, generativi",
+ why:"Ampiezza: capire ogni famiglia di modelli, implementarne il cuore, usare le librerie per il resto.",
+ days:[
+ {t:"Object detection: IoU, NMS, mAP",goal:"Implementare da zero i tre strumenti con cui si giudica qualunque detector.",
+  parts:[
+   P("IoU e NMS",
+    [R("d2l — Object detection and bounding boxes","https://d2l.ai/chapter_computer-vision/bounding-box.html","Rappresentazioni dei box."),
+     R("d2l — Anchor boxes","https://d2l.ai/chapter_computer-vision/anchor.html","Anchor, IoU, NMS.")],
+    "IoU = area dell'intersezione / area dell'unione. NMS tiene il box con lo score più alto ed elimina quelli che lo sovrappongono oltre una soglia, poi ripete.",
+    "Gli strumenti di base di ogni detector, vettorizzati.",
+    ["<code>box_iou(a, b)</code>: da (N,4) e (M,4) in formato xyxy restituisce la matrice (N,M), senza cicli.",
+     "Verifica contro <code>torchvision.ops.box_iou</code> su box casuali e su 3 casi limite: box identici, disgiunti, uno dentro l'altro.",
+     "<code>nms(boxes, scores, thr)</code> scritta da te. Confronto con <code>torchvision.ops.nms</code> su 200 box casuali.",
+     "Disegna 20 box prima e dopo NMS su un'immagine."],
+    "Risultati identici a torchvision, casi limite compresi."),
+   P("mAP e famiglie di detector",
+    [R("COCO — Detection evaluation","https://cocodataset.org/#detection-eval","Definizione ufficiale di AP e mAP@[.5:.95]."),
+     R("d2l — Region-based CNNs","https://d2l.ai/chapter_computer-vision/rcnn.html","Da R-CNN a Faster R-CNN."),
+     R("Carion et al. — DETR",AX("2005.12872"),"Solo Figura 2 e §3.1, per l'idea della predizione di insiemi.")],
+    "AP è l'area sotto la curva precision-recall di una classe. mAP@0,5:0,95 fa la media su 10 soglie di IoU. I detector a due stadi propongono regioni e poi le classificano, quelli a uno stadio fanno tutto in un passaggio.",
+    "Implementi la metrica con cui si confrontano tutti i detector.",
+    ["Prepara a mano predizioni giocattolo: 5 immagini, 2 classi, con box giusti, spostati, duplicati e mancanti.",
+     "<code>average_precision</code> per una classe: ordina per score, abbina alla GT con IoU ≥ soglia, curva precision-recall, interpolazione a 101 punti come COCO.",
+     "mAP@0,5 e mAP@0,5:0,95. Confronta con <code>torchmetrics.detection.MeanAveragePrecision</code>.",
+     "Scrivi in una tabella a tre righe le differenze tra Faster R-CNN, YOLO e DETR."],
+    "Il tuo mAP coincide con torchmetrics alla seconda cifra decimale.")],
+  check:["Pseudocodice di NMS.","Cosa misura mAP@0.5:0.95?","Detection a due stadi vs uno stadio: cosa si guadagna e cosa si perde?"]},
+
+ {t:"Fine-tuning di un detector",goal:"Adattare un detector pre-addestrato a un dataset nuovo e fare analisi degli errori.",
+  parts:[
+   P("Preparare il dataset",
+    [R("PyTorch — TorchVision object detection finetuning","https://pytorch.org/tutorials/intermediate/torchvision_tutorial.html","Il formato dei target e il tutorial di riferimento."),
+     R("Roboflow Universe","https://universe.roboflow.com/","Per scegliere un piccolo dataset reale.")],
+    "I detector di torchvision vogliono un dizionario per immagine con <code>boxes</code> (xyxy, float) e <code>labels</code> (int64, con 0 riservato allo sfondo).",
+    "Scegli il dataset del Capstone 02 e lo porti nel formato giusto.",
+    ["Scegli un dataset piccolo (300–2000 immagini) ispirato a un problema reale che ti interessa. Scaricalo in formato COCO.",
+     "Scrivi un <code>Dataset</code> che restituisce (immagine, target) e una <code>collate_fn</code> che restituisce tuple.",
+     "Augmentation che sposta anche i box (flip orizzontale) con <code>torchvision.transforms.v2</code>.",
+     "Disegna 10 immagini con i box per verificare che coordinate e classi sono giuste."],
+    "10 immagini con box corretti e il dataset del capstone scelto."),
+   P("Fine-tuning e analisi degli errori",
+    [R("Ultralytics — Documentazione","https://docs.ultralytics.com/","Alternativa YOLO, utile solo per confronto.")],
+    "Nel fine-tuning si sostituisce solo il predittore finale, che deve avere il numero di classi del nuovo dataset (più lo sfondo).",
+    "Alleni il detector e guardi gli errori uno per uno: è la parte che insegna di più.",
+    ["<code>fasterrcnn_resnet50_fpn_v2</code> pre-addestrato. Sostituisci <code>roi_heads.box_predictor</code> con un <code>FastRCNNPredictor</code> per le tue classi.",
+     "Allena 10 epoche, SGD lr 0,005, batch 4. Valuta con il tuo mAP.",
+     "Prendi 20 errori e mettili in 4 categorie: localizzazione, classe sbagliata, sfondo scambiato per oggetto, oggetto mancato.",
+     "Tabella degli errori e una proposta per la categoria più numerosa."],
+    "mAP calcolato con il tuo codice e 20 errori classificati.")],
+  check:["Cosa sostituisci nella testa di Faster R-CNN e perché?","Quale categoria di errore domina nel tuo modello?"]},
+
+ {t:"Segmentazione: U-Net da zero",goal:"Implementare una U-Net e valutarla con Dice e IoU.",
+  parts:[
+   P("Segmentazione e upsampling",
+    [R("d2l — Semantic segmentation","https://d2l.ai/chapter_computer-vision/semantic-segmentation-and-dataset.html","Semantica vs istanza."),
+     R("d2l — Transposed convolution","https://d2l.ai/chapter_computer-vision/transposed-conv.html","Upsampling appreso.")],
+    "La segmentazione semantica assegna una classe a ogni pixel. La conv trasposta riporta la risoluzione in alto con pesi appresi.",
+    "Capisci la conv trasposta con un conto a mano e prepari i dati della segmentazione.",
+    ["Su carta: conv trasposta con input 2×2, kernel 2×2, stride 2. Verifica con <code>nn.ConvTranspose2d</code> impostando i pesi a mano.",
+     "Oxford Pets con <code>target_types=\"segmentation\"</code>: trimap con 3 classi (animale, sfondo, bordo). Porta le etichette a 0, 1, 2.",
+     "Trasformazioni che ridimensionano immagine e maschera insieme (maschera con interpolazione nearest).",
+     "Visualizza 6 coppie immagine-maschera."],
+    "Conto a mano verificato e maschere allineate alle immagini."),
+   P("U-Net e Dice loss",
+    [R("Ronneberger et al. — U-Net",AX("1505.04597"),"§2 e Figura 1."),
+     R("He et al. — Mask R-CNN",AX("1703.06870"),"§3: solo per l'idea della segmentazione di istanza.")],
+    "La U-Net scende come una CNN e risale con l'upsampling. Le skip connection riportano i dettagli spaziali dall'encoder al decoder.",
+    "Scrivi una U-Net, la alleni e la valuti per classe.",
+    ["U-Net con 4 livelli (32-64-128-256 canali), blocchi conv-BN-ReLU ×2, upsampling con conv trasposta e concatenazione delle skip.",
+     "Test: input (2,3,128,128) → uscita (2,3,128,128).",
+     "Dice loss scritta da te + cross-entropy. 10 epoche su immagini 128×128.",
+     "IoU per classe e 8 maschere predette accanto alla verità."],
+    "IoU della classe animale sopra 0,7 e 8 maschere visualizzate.")],
+  check:["Perché U-Net ha skip connection tra encoder e decoder?","Perché la Dice loss aiuta con classi piccole?"]},
+
+ {t:"Vision Transformer, CLIP, SAM",goal:"Costruire un ViT e capire l'idea dell'apprendimento contrastivo immagine-testo.",
+  parts:[
+   P("Vision Transformer",
+    [R("Dosovitskiy et al. — ViT",AX("2010.11929"),"§3.1 e Figura 1.")],
+    "Il ViT taglia l'immagine in patch, le proietta in vettori, aggiunge un token CLS e i position embedding, poi applica un Transformer encoder.",
+    "Costruisci un piccolo ViT e lo confronti con la tua ResNet.",
+    ["Patch embedding con una conv con kernel = stride = 4 su immagini 32×32 (64 patch), dimensione 192.",
+     "Token CLS appreso e position embedding appreso. Verifica la shape (B, 65, 192).",
+     "Per ora usa <code>nn.TransformerEncoder</code> (6 strati, 3 teste). Il tuo Transformer arriva nel modulo 6.",
+     "Allena 15 epoche su CIFAR-10 e confronta con la ResNet-18 nella stessa tabella."],
+    "ViT funzionante e una frase su perché resta sotto la ResNet."),
+   P("CLIP e SAM",
+    [R("Radford et al. — CLIP",AX("2103.00020"),"§2.3 e Figura 1: la loss contrastiva."),
+     R("Kirillov et al. — Segment Anything",AX("2304.02643"),"§3: il task con prompt."),
+     R("open_clip","https://github.com/mlfoundations/open_clip","Per usare CLIP da libreria.")],
+    "CLIP allena un encoder di immagini e uno di testo in modo che le coppie giuste abbiano similarità alta. Per classificare basta confrontare l'immagine con il testo di ogni classe.",
+    "Scrivi la loss di CLIP e usi CLIP pre-addestrato come classificatore zero-shot.",
+    ["Su carta e poi in codice: loss di CLIP per un batch di N coppie (matrice N×N di similarità, cross-entropy simmetrica su righe e colonne, temperatura).",
+     "Testala su embedding casuali e su embedding identici: nel secondo caso la loss deve scendere verso 0 al calare della temperatura.",
+     "CLIP zero-shot su Oxford Pets con il prompt «a photo of a {razza}, a type of pet». Accuracy sul test set.",
+     "Confronta con la variante A della lezione sul transfer learning."],
+    "Loss verificata e accuracy zero-shot nella tabella.")],
+  check:["Perché i ViT hanno bisogno di più dati delle CNN?","Scrivi la loss di CLIP per un batch di N coppie."]},
+
+ {t:"Modelli generativi e diffusion",goal:"Avere la mappa di autoencoder, VAE, GAN e diffusion, e allenare un piccolo DDPM.",
+  parts:[
+   P("Autoencoder e mappa dei generativi",
+    [R("Understanding Deep Learning",L.udl,"Cap. 17 §17.1–17.3 (VAE). Del cap. 15 (GAN) leggi solo l'introduzione.")],
+    "Un autoencoder comprime e ricostruisce. Il VAE rende lo spazio latente una distribuzione da cui campionare. La GAN mette in competizione generatore e discriminatore.",
+    "Un autoencoder minimo, per vedere uno spazio latente con i tuoi occhi.",
+    ["Autoencoder MLP su MNIST: 784 → 128 → 2 → 128 → 784.",
+     "Allena 5 epoche con MSE.",
+     "Disegna lo spazio latente 2D colorato per cifra.",
+     "Decodifica una griglia 10×10 di punti del latente e guarda le cifre generate."],
+    "Spazio latente con cluster riconoscibili e griglia decodificata."),
+   P("DDPM",
+    [R("Lilian Weng — What are Diffusion Models?","https://lilianweng.github.io/posts/2021-07-11-diffusion-models/","Forward e reverse process: fino alla loss semplificata."),
+     R("Ho et al. — DDPM",AX("2006.11239"),"Algoritmi 1 e 2.")],
+    "Il forward aggiunge rumore gaussiano in T passi. La rete impara a predire il rumore aggiunto e il reverse lo toglie un passo alla volta.",
+    "Un DDPM piccolo su MNIST. Lancia il training e campiona alla fine della lezione.",
+    ["Schedule lineare dei β da 1e-4 a 0,02 con T = 1000. Precalcola ᾱ_t e controlla che x_T sia quasi rumore puro.",
+     "Piccola U-Net (riusa quella della lezione 3) con time embedding sinusoidale sommato ai blocchi.",
+     "Training con l'Algoritmo 1: t casuale, rumore ε, loss MSE tra ε e la predizione. 10 epoche.",
+     "Campionamento con l'Algoritmo 2: griglia di 16 campioni."],
+    "16 campioni in cui si riconoscono delle cifre.")],
+  check:["Forward e reverse di un modello di diffusione, in parole semplici.","Cosa predice la rete nel DDPM standard?"]}
+ ],
+ deliverable:"Capstone 02 avviato: detector o segmentatore fine-tunato su un problema reale con mAP/IoU calcolati dal tuo codice. Più U-Net, ViT e DDPM.",
+ exam:["Scrivi lo pseudocodice di NMS.","Cosa misura mAP@0.5:0.95?","Perché U-Net ha le skip connection tra encoder e decoder?","Perché i ViT hanno bisogno di più dati delle CNN? (inductive bias)","Spiega il processo di forward e reverse di un modello di diffusione in parole semplici."]},
+
+{n:6,title:"Sequenze, attention, Transformer, tokenizzazione",
+ why:"Il Transformer è l'architettura di tutto ciò che segue: LLM, ViT, modelli per time series.",
+ days:[
+ {t:"LSTM e language model a caratteri",goal:"Chiudere il cerchio con le RNN che già conosci e capire i loro limiti.",
+  parts:[
+   P("La cella LSTM",
+    [R("Chris Olah — Understanding LSTM Networks","https://colah.github.io/posts/2015-08-Understanding-LSTMs/","Le porte, con diagrammi."),
+     R("d2l — LSTM","https://d2l.ai/chapter_recurrent-modern/lstm.html","Implementazione da zero.")],
+    "La LSTM ha uno stato di cella aggiornato in modo additivo e tre porte (forget, input, output) che decidono cosa tenere, cosa scrivere e cosa mostrare.",
+    "Riscrivi la cella e dimostri che è identica a quella di PyTorch.",
+    ["<code>MyLSTMCell(input_size, hidden_size)</code> con un'unica matmul per le 4 porte e <code>chunk(4)</code>, nell'ordine di PyTorch: i, f, g, o.",
+     "Copia <code>weight_ih</code>, <code>weight_hh</code>, <code>bias_ih</code>, <code>bias_hh</code> da <code>nn.LSTMCell</code> nella tua cella.",
+     "Su una sequenza casuale di 20 passi verifica che h e c sono uguali a ogni passo.",
+     "Stampa la norma del gradiente di h_0 rispetto alla loss all'ultimo passo, per sequenze di 10, 50 e 200 passi."],
+    "Uscite identiche e una tabella che mostra come il gradiente cala con la lunghezza."),
+   P("Language model a caratteri",
+    [R("Karpathy — Zero to Hero, lezioni 2–3 (makemore)",L.z2h,"Bigram e MLP language model. Guarda a 1,5x le parti sul modello, salta il resto."),
+     R("Bengio et al. 2003 — A Neural Probabilistic Language Model","https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf","§2: il modello che la lezione 3 riproduce.")],
+    "Un language model predice il prossimo token dato il contesto. Il bigram guarda solo il carattere precedente. L'MLP di Bengio guarda una finestra di embedding.",
+    "Due language model scritti dopo aver chiuso i video, su un dataset preparato da te.",
+    ["Prepara un file di almeno 5000 nomi propri italiani, uno per riga, in minuscolo. Split 80/10/10.",
+     "Bigram con la tabella dei conteggi e smoothing +1. Loss di validazione (NLL media).",
+     "MLP con contesto di 3 caratteri, embedding di dimensione 10, hidden 200. Loss di validazione.",
+     "Campiona 20 nomi da ciascun modello."],
+    "MLP con val loss più bassa del bigram e 20 nomi plausibili.")],
+  check:["Perché le RNN faticano su sequenze lunghe anche con LSTM?","Cosa fa la forget gate?"]},
+
+ {t:"Self-attention, a mano",goal:"Scrivere la scaled dot-product attention e la multi-head attention con maschera causale.",
+  parts:[
+   P("Scaled dot-product attention",
+    [R("Vaswani et al. — Attention Is All You Need",AX("1706.03762"),"§3.1–3.2 e Figura 2. Leggi il paper."),
+     R("Jay Alammar — The Illustrated Transformer","https://jalammar.github.io/illustrated-transformer/","Visualizzazioni di Q, K, V.")],
+    "Ogni token produce query, key e value. I pesi di attention sono softmax(QKᵀ/√d_k): quanto ogni token guarda gli altri. La maschera causale impedisce di guardare il futuro.",
+    "Prima un conto a mano, poi l'implementazione verificata contro PyTorch.",
+    ["Su carta: 3 token con d_k = 2, Q, K, V scelti da te con numeri semplici. Calcola punteggi, softmax e uscita, con e senza maschera causale.",
+     "<code>attention(q, k, v, mask=None)</code> per tensori (B, T, d).",
+     "Verifica con <code>F.scaled_dot_product_attention</code> con e senza <code>is_causal=True</code>.",
+     "Esperimento: con d_k = 512 e vettori N(0,1) confronta la varianza dei punteggi con e senza la divisione per √d_k e guarda la softmax risultante."],
+    "Conto a mano uguale al codice e risposta scritta al perché di √d_k."),
+   P("Multi-head attention",
+    [R("d2l — Multi-head attention","https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html","Implementazione con reshape."),
+     R("Understanding Deep Learning",L.udl,"Cap. 12 §12.1–12.4.")],
+    "Più teste lavorano in parallelo su sottospazi diversi. Si implementano con un reshape (B, T, h, d/h) e un transpose, senza cicli sulle teste.",
+    "Implementi la multi-head attention e la confronti con il modulo ufficiale.",
+    ["<code>MultiHeadAttention(d_model, n_heads)</code> con una proiezione QKV unica, reshape e transpose, proiezione di uscita.",
+     "Copia i pesi in <code>nn.MultiheadAttention(batch_first=True)</code> (<code>in_proj_weight</code>, <code>out_proj</code>) e verifica uscite identiche.",
+     "Visualizza le matrici di attention di 2 teste su una frase giocattolo di 8 parole.",
+     "Conta i parametri per d_model = 512 e 8 teste, su carta e con il codice."],
+    "Uscite identiche a PyTorch e conteggio dei parametri giusto.")],
+  check:["Perché si divide per √d_k?","Costo di tempo e memoria rispetto alla lunghezza della sequenza.","Cosa succede se dimentichi la maschera causale in training?"]},
+
+ {t:"Il blocco Transformer e «Let's build GPT»",goal:"Assemblare un GPT minimo e riscriverlo senza aiuti.",
+  parts:[
+   P("Il blocco Transformer",
+    [R("Xiong et al. — On Layer Normalization in the Transformer Architecture",AX("2002.04745"),"§3 e Figura 1: Pre-LN vs Post-LN."),
+     R("Su et al. — RoPE",AX("2104.09864"),"§3.2–3.4, facoltativo: rotary position embedding.")],
+    "Un blocco Pre-LN è x + Attn(LN(x)) seguito da x + MLP(LN(x)). Le residual tengono un percorso diretto per il gradiente attraverso tutti gli strati.",
+    "Assembli il blocco riusando la tua multi-head attention.",
+    ["<code>Block(d_model, n_heads)</code>: LayerNorm, attention causale, residual, LayerNorm, MLP 4× con GELU, residual.",
+     "Test: input (2, 16, 128) → uscita della stessa shape.",
+     "Test di causalità: cambia l'ultimo token dell'input e verifica che le uscite delle posizioni precedenti non cambiano.",
+     "Impila 12 blocchi Pre-LN e 12 Post-LN e confronta la norma del gradiente del primo blocco al primo step."],
+    "Test di causalità superato e confronto Pre-LN/Post-LN annotato."),
+   P("Un GPT a caratteri",
+    [R("Karpathy — Let's build GPT: from scratch, in code, spelled out",L.z2h,"Guardalo a 1,5x una volta, poi chiudilo.")],
+    "Un GPT è embedding dei token + position embedding, una pila di blocchi, LayerNorm finale e una testa lineare sul vocabolario.",
+    "Riscrivi il GPT in un file vuoto, senza video, e lo alleni su un testo italiano.",
+    ["File vuoto: <code>GPT</code> con token embedding, position embedding appreso, 6 blocchi, d_model 256, contesto 128.",
+     "Dataset a caratteri su un testo italiano (per esempio un romanzo da Liber Liber). Split 90/10.",
+     "Allena 3000 step e confronta la val loss con position embedding appreso e sinusoidale.",
+     "Genera 500 caratteri e annota le parti del codice che hai dovuto rivedere."],
+    "Testo generato con parole italiane riconoscibili e la lista delle parti riviste.")],
+  check:["Pre-LN vs Post-LN: quale è più stabile e perché?","A cosa servono le residual connection in un Transformer profondo?"]},
+
+ {t:"Tokenizzazione: BPE da zero",goal:"Allenare un tokenizer BPE e capire i problemi che i tokenizer causano agli LLM.",
+  parts:[
+   P("L'algoritmo BPE",
+    [R("Karpathy — Let's build the GPT Tokenizer",L.z2h,"La prima metà, fino all'implementazione di encode e decode."),
+     R("Sennrich et al. — BPE per la traduzione",AX("1508.07909"),"§3.2: l'algoritmo.")],
+    "BPE parte dai byte e unisce ripetutamente la coppia più frequente in un nuovo token. Il vocabolario finale è la lista ordinata delle unioni.",
+    "Fai BPE a mano su una stringa piccola, poi scrivi il training.",
+    ["Su carta: BPE su «aaabdaaabac», 3 unioni. Scrivi la sequenza dopo ogni unione.",
+     "<code>train(text, vocab_size)</code> su byte UTF-8: conteggio delle coppie, unione della più frequente, lista ordinata dei merge.",
+     "Verifica sulla stringa della carta che il codice fa le stesse unioni.",
+     "Allena su 1 MB di testo italiano con vocab_size 512 e stampa i 20 token più lunghi."],
+    "Unioni uguali a quelle fatte a mano e token lunghi che sono pezzi di parole italiane."),
+   P("encode, decode e confronti",
+    [R("minbpe","https://github.com/karpathy/minbpe","Leggi exercise.md e segui gli step da solo."),
+     R("tiktoken","https://github.com/openai/tiktoken","Per confronto con un tokenizer di produzione.")],
+    "L'encode applica i merge nell'ordine in cui sono stati appresi. Un vocabolario più grande comprime di più ma costa più parametri di embedding.",
+    "Completi il tokenizer e misuri quanto costa l'italiano rispetto all'inglese.",
+    ["<code>encode</code> e <code>decode</code>. Test di andata e ritorno su 1000 frasi, accenti e emoji compresi.",
+     "Allena con vocabolario 512, 1024 e 4096 e calcola il rapporto di compressione (byte/token) su un testo di validazione.",
+     "Con tiktoken (<code>cl100k_base</code>) conta i token di 10 frasi in italiano e della loro traduzione inglese.",
+     "Scrivi 3 esempi di problemi causati dalla tokenizzazione (numeri, spazi, parole rare)."],
+    "Andata e ritorno perfetto su 1000 frasi e una tabella dei rapporti di compressione.")],
+  check:["Descrivi il training di BPE in 4 passi.","Perché gli LLM sbagliano a contare le lettere o fare aritmetica?"]},
+
+ {t:"Il tuo mini-GPT in italiano",goal:"Allenare un GPT piccolo con il tuo tokenizer su un testo italiano.",
+  parts:[
+   P("Preparare il training",
+    [R("nanoGPT","https://github.com/karpathy/nanoGPT","Leggi il README e la configurazione per Shakespeare a caratteri."),
+     R("Liber Liber","https://www.liberliber.it/","Testi italiani di pubblico dominio (per esempio I promessi sposi).")],
+    "Il numero di parametri di un GPT è dominato da 12·n_layer·d_model² più gli embedding. I dati vanno tokenizzati una volta sola e salvati su disco.",
+    "Prepari dati e configurazione per un modello da circa 10 milioni di parametri.",
+    ["Tokenizza il testo scelto con il tuo BPE da 4096. Salva train e val come array <code>uint16</code> con <code>np.save</code>.",
+     "Scegli la configurazione per circa 10M parametri (per esempio 6 strati, d_model 384, 6 teste, contesto 256). Calcola i parametri su carta e poi con il codice.",
+     "DataLoader che estrae finestre casuali dagli array su disco."],
+    "Parametri su carta e da codice coincidono e i batch hanno la shape giusta."),
+   P("Training e campionamento",
+    [R("Karpathy — Let's build GPT",L.z2h,"Rivedi solo la parte sulla generazione, se serve.")],
+    "La temperatura divide i logit prima della softmax: bassa rende il testo ripetitivo, alta lo rende caotico.",
+    "Lanci il training e, mentre gira, scrivi la generazione con temperatura.",
+    ["Allena con AdamW, warmup + cosine, bf16. Valuta la val loss ogni 250 step.",
+     "Funzione <code>generate(prompt, max_tokens, temperature, top_k)</code>.",
+     "Genera 3 testi dallo stesso prompt con temperatura 0,5, 0,8 e 1,2.",
+     "Salva curve e testi nella cartella del modulo."],
+    "Val loss in calo e tre testi che mostrano l'effetto della temperatura.")],
+  check:["Come cambia il testo generato tra temperatura 0,5 e 1,2?"]}
+ ],
+ deliverable:"<code>w06_transformer/</code> con attention, blocco Transformer e BPE scritti da te, più il testo generato dal tuo mini-GPT.",
+ exam:["Perché si divide per √d_k nella scaled dot-product attention?","Costo computazionale e di memoria della self-attention rispetto alla lunghezza di sequenza.","A cosa serve la maschera causale? Cosa succede se la dimentichi?","Pre-LN vs Post-LN: quale è più stabile e perché?","Descrivi l'algoritmo di training del BPE in 4 passi."]},
+
+{n:7,title:"Pretraining di un LLM da zero",
+ why:"È la competenza oggi più richiesta e meno diffusa tra chi lavora su RAG.",
+ days:[
+ {t:"I dati del pretraining",goal:"Costruire una pipeline di filtraggio, deduplicazione e tokenizzazione in shard binari.",
+  parts:[
+   P("Filtri di qualità",
+    [R("Hugging Face — FineWeb blogpost","https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1","Come si costruisce un corpus web: filtri, dedup, ablation. Leggi le sezioni sui filtri."),
+     R("datatrove","https://github.com/huggingface/datatrove","La libreria usata per FineWeb: guarda la struttura della pipeline.")],
+    "I filtri euristici tolgono le pagine di bassa qualità: troppo corte, piene di simboli, con righe ripetute. Ogni filtro va giustificato guardando quello che scarta.",
+    "Scarichi un pezzo di web italiano e scrivi i primi filtri.",
+    ["Scarica in streaming 50.000 documenti di FineWeb-2, configurazione <code>ita_Latn</code>, con <code>datasets</code> e <code>streaming=True</code>.",
+     "Filtri: meno di 50 parole; rapporto simboli/parole sopra 0,1; più del 30% di righe duplicate nel documento; più del 30% di righe senza punteggiatura finale.",
+     "Per ogni filtro conta quanti documenti scarta e leggi 5 esempi scartati.",
+     "Statistiche finali: documenti e parole prima e dopo."],
+    "Per ogni filtro sai dire con un esempio cosa scarta."),
+   P("Deduplicazione e shard",
+    [R("Mining of Massive Datasets",'http://www.mmds.org/',"Cap. 3 §3.3–3.4: MinHash e LSH."),
+     R("Stanford CS336 — Language Modeling from Scratch",L.cs336,"Slide della lezione sui dati.")],
+    "MinHash stima la similarità di Jaccard tra insiemi di shingle usando k funzioni hash. LSH a bande trova le coppie candidate senza confrontarle tutte.",
+    "Togli i quasi duplicati e scrivi il corpus su disco nel formato del pretraining.",
+    ["Shingle di 5 parole per documento. MinHash con 128 permutazioni scritto da te.",
+     "Su 20 coppie confronta la tua stima con la Jaccard esatta e con la libreria <code>datasketch</code>.",
+     "LSH con 16 bande da 8 righe: trova i quasi duplicati con soglia circa 0,8 e toglili.",
+     "Tokenizza con il tokenizer GPT-2 (50257 token, entra in <code>uint16</code>) in shard da 10M token. Statistiche: token totali, lunghezza media dei documenti."],
+    "Stime MinHash entro ±0,05 dalla Jaccard esatta e shard <code>uint16</code> su disco.")],
+  check:["Perché la deduplicazione migliora i modelli?","Come funziona MinHash per stimare la similarità di Jaccard?"]},
+
+ {t:"GPT-2 124M: architettura e pesi pubblici",goal:"Riscrivere GPT-2 e dimostrarne la correttezza caricando i pesi ufficiali.",
+  parts:[
+   P("L'architettura di GPT-2",
+    [R("Radford et al. — GPT-2 paper","https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf","§2.3: il modello."),
+     R("Karpathy — Let's reproduce GPT-2 (124M)",L.z2h,"La prima parte, sull'architettura.")],
+    "GPT-2 small ha 12 strati, 12 teste, d_model 768 e contesto 1024. La testa finale condivide i pesi con l'embedding dei token (weight tying).",
+    "Riscrivi GPT-2 partendo dal tuo GPT del modulo 6, con i nomi dei moduli di Hugging Face.",
+    ["Config dataclass: n_layer 12, n_head 12, n_embd 768, block_size 1024, vocab_size 50257.",
+     "Moduli con i nomi di Hugging Face: <code>wte</code>, <code>wpe</code>, <code>h</code>, <code>ln_1</code>, <code>attn.c_attn</code>, <code>attn.c_proj</code>, <code>mlp.c_fc</code>, <code>mlp.c_proj</code>, <code>ln_f</code>, <code>lm_head</code>.",
+     "Weight tying tra <code>wte</code> e <code>lm_head</code>.",
+     "Calcola i parametri su carta, voce per voce, e verifica: 124.439.808 con il weight tying."],
+    "Il numero di parametri coincide."),
+   P("Caricare i pesi pubblici",
+    [R("GPT-2 su Hugging Face","https://huggingface.co/openai-community/gpt2","I pesi pubblici."),
+     R("build-nanogpt","https://github.com/karpathy/build-nanogpt","Da guardare dopo, commit per commit.")],
+    "I pesi originali usano layer Conv1D: le loro matrici sono trasposte rispetto a <code>nn.Linear</code>.",
+    "Carichi i pesi ufficiali nel tuo modulo e dimostri che è lo stesso modello.",
+    ["Carica <code>GPT2LMHeadModel</code> da Hugging Face e copia lo <code>state_dict</code> nel tuo, trasponendo i 4 pesi Conv1D di ogni blocco.",
+     "Ignora i buffer della maschera di attention e controlla che non manchi nessun parametro.",
+     "Confronta i logit dei due modelli sulla stessa frase (<code>allclose</code>, atol 1e-4).",
+     "Genera 3 continuazioni di «Hello, I'm a language model,» con top-k 50."],
+    "Logit uguali entro 1e-4 e testo inglese sensato.")],
+  check:["Quanti parametri ha GPT-2 small e dove stanno?","Cos'è il weight tying tra embedding e testa?"]},
+
+ {t:"Efficienza: token al secondo e MFU",goal:"Misurare e moltiplicare il throughput del training con le ottimizzazioni standard.",
+  parts:[
+   P("Dove va il tempo",
+    [R("scaled_dot_product_attention","https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html","Backend Flash e memory-efficient."),
+     R("Dao et al. — FlashAttention",AX("2205.14135"),"§1–3: l'idea del tiling.")],
+    "Il training di un Transformer è limitato dalla memoria più che dal calcolo. FlashAttention calcola l'attention a blocchi senza scrivere in memoria la matrice T×T.",
+    "Costruisci uno strumento di misura affidabile e applichi le prime ottimizzazioni.",
+    ["Script di benchmark: 20 step di riscaldamento, poi 50 step misurati con <code>synchronize()</code>. Stampa token/s.",
+     "Baseline in fp32 con la tua attention.",
+     "Aggiungi una cosa alla volta e misura: TF32 (<code>torch.set_float32_matmul_precision(\"high\")</code>), autocast bf16, <code>F.scaled_dot_product_attention</code>.",
+     "Tabella: configurazione, token/s, memoria di picco."],
+    "Tabella con almeno 4 righe e speedup rispetto alla baseline."),
+   P("torch.compile e MFU",
+    [R("PyTorch — torch.compile","https://pytorch.org/tutorials/intermediate/torch_compile_tutorial.html","Come e quando compila."),
+     R("Chowdhery et al. — PaLM",AX("2204.02311"),"Appendice B: la definizione di MFU."),
+     R("Stas Bekman — Machine Learning Engineering",L.mle,"Capitolo su training e performance.")],
+    "MFU = FLOP effettivi al secondo / FLOP di picco della GPU. Per un Transformer i FLOP per token sono circa 6·N più il termine dell'attention.",
+    "Completi la tabella delle ottimizzazioni e calcoli quanto della GPU stai usando.",
+    ["Aggiungi <code>torch.compile</code>, vocabolario portato a 50304 e AdamW con <code>fused=True</code>. Misura ognuno separatamente.",
+     "Funzione <code>mfu(tokens_per_s, n_params, n_layer, seq_len, d_model, peak_flops)</code> con la formula di PaLM.",
+     "Trova i TFLOPS bf16 di picco della tua GPU nella scheda tecnica NVIDIA e calcola l'MFU di ogni riga.",
+     "Scrivi perché 50304 è più veloce di 50257."],
+    "Tabella completa con l'MFU per riga.")],
+  check:["Perché portare il vocabolario a 50304 accelera?","Come si calcola la MFU?"]},
+
+ {t:"Scaling laws",goal:"Saper stimare FLOP, dimensione del modello e token ottimali per un dato budget.",
+  parts:[
+   P("Contare i FLOP",
+    [R("Kaplan et al. — Scaling Laws for Neural Language Models",AX("2001.08361"),"§1 (sommario dei risultati), §2.1 e Figura 1.")],
+    "Il costo di training è circa C ≈ 6·N·D FLOP: 2 per il forward e 4 per il backward, per parametro e per token.",
+    "Diventi veloce con i conti di budget che si fanno in ogni progetto di pretraining.",
+    ["Su carta: ricava il 6 di 6·N·D contando i FLOP di una moltiplicazione matrice-vettore nel forward e nel backward.",
+     "Tabella di C per N = 10M, 124M, 1B, 7B e D = 1B, 10B, 100B token.",
+     "Per ogni cella calcola le ore sulla tua GPU con l'MFU misurata nella lezione precedente.",
+     "Verifica il conteggio con il profiler di PyTorch su un forward e backward del tuo GPT piccolo (<code>torch.utils.flop_counter.FlopCounterMode</code>)."],
+    "Tabella completa e conteggio del profiler entro il 20% della formula."),
+   P("Chinchilla e mini isoFLOP",
+    [R("Hoffmann et al. — Chinchilla",AX("2203.15556"),"§3 e Tabella 3."),
+     R("Stanford CS336",L.cs336,"Slide sulle scaling laws.")],
+    "Chinchilla mostra che, a budget fissato, parametri e token vanno scalati insieme: circa 20 token per parametro.",
+    "Calcoli il modello ottimale per la tua GPU e ne fai una verifica in piccolo.",
+    ["Per un budget di 24 ore sulla tua GPU calcola C, poi N e D ottimali secondo Chinchilla.",
+     "Mini isoFLOP: 3 modelli (per esempio 5M, 10M, 20M parametri) con lo stesso budget di FLOP, circa 8 minuti di training ciascuno.",
+     "Grafico della val loss finale in funzione di N.",
+     "Scrivi se il minimo cade vicino a 20 token per parametro."],
+    "Tre punti nel grafico e una conclusione scritta.")],
+  check:["Cosa cambia Chinchilla rispetto a Kaplan?","Da dove viene il 6 in 6·N·D?"]},
+
+ {t:"Lancio del pretraining",goal:"Un pretraining di diverse ore, con checkpoint e valutazione.",
+  parts:[
+   P("Il ciclo di pretraining",
+    [R("Karpathy — Let's reproduce GPT-2 (seconda metà)",L.z2h,"LR schedule, gradient accumulation, valutazione.")],
+    "Un ciclo di pretraining ha batch grande ottenuto con l'accumulo, warmup e cosine, gradient clipping, valutazione periodica e checkpoint.",
+    "Completi lo script e lo provi su pochi step prima del lancio vero.",
+    ["Aggiungi allo script: accumulo per arrivare a circa 0,5M token per step, warmup + cosine, clipping a 1,0, AdamW con weight decay solo sui pesi 2D.",
+     "Valutazione ogni N step su un set fisso: val loss e perplexity.",
+     "Checkpoint ogni N step con modello, ottimizzatore, step e posizione nel dataset.",
+     "Prova di 200 step: la loss deve scendere e il resume dal checkpoint deve funzionare."],
+    "Prova da 200 step superata, resume compreso."),
+   P("Lancio e monitoraggio",
+    [R("Stas Bekman — Machine Learning Engineering",L.mle,"Sezione sull'instabilità del training e sui picchi di loss.")],
+    "Un picco di loss può venire da un batch anomalo, da un LR troppo alto o da problemi numerici. Si interviene guardando norma del gradiente e LR.",
+    "Lanci il pretraining in background e lo segui per la prima mezz'ora.",
+    ["Modello da 30–50M parametri sui tuoi shard italiani. Lancia con <code>nohup</code> o <code>tmux</code>, log su file e nel tracker.",
+     "Nella prima mezz'ora controlla che token/s e memoria siano quelli attesi e che la loss scenda.",
+     "Imposta il salvataggio di 3 campioni generati ogni 1000 step.",
+     "Lascia girare per diverse ore. Domani riprendi i grafici per il README del Capstone 01."],
+    "Run partita, stabile nella prima mezz'ora, con checkpoint che si salvano.")],
+  check:["La loss ha un picco improvviso: cosa controlli?"]}
+ ],
+ deliverable:"Capstone 01, parte 1: <code>capstones/01_gpt_from_scratch/</code> su singola GPU, con log di loss, throughput, MFU e campioni generati.",
+ exam:["Stima i FLOP di training per un modello da 124M parametri su 10B token.","Cosa dice Chinchilla rispetto a Kaplan sul rapporto parametri/token?","Perché si usa bf16 invece di fp16 nel pretraining?","Cosa sono la loss di validazione e la perplexity, e come sono legate?","Elenca 3 cause per cui la loss può avere picchi improvvisi e come mitigarle."]},
+
+{n:8,title:"Training distribuito e cluster",
+ why:"Il modulo CINECA: dal singolo GPU a più nodi con SLURM, come si lavora su Leonardo.",
+ days:[
+ {t:"Teoria del parallelismo",goal:"Sapere cosa sta su ogni GPU in DDP, ZeRO, FSDP, tensor e pipeline parallel.",
+  parts:[
+   P("Data parallel e ZeRO",
+    [R("Hugging Face — The Ultra-Scale Playbook",L.usp,"Sezioni su memoria in training su una GPU, data parallelism e ZeRO."),
+     R("Rajbhandari et al. — ZeRO",AX("1910.02054"),"§5 e Figura 1.")],
+    "Con Adam in precisione mista ogni parametro costa circa 16 byte. DDP replica tutto su ogni GPU. ZeRO-1, 2 e 3 dividono tra le GPU rispettivamente stati dell'ottimizzatore, gradienti e parametri.",
+    "Fai i conti di memoria che decidono quale strategia serve.",
+    ["Su carta: memoria per GPU di un modello da 1B con Adam (16 byte per parametro) in DDP, ZeRO-1, ZeRO-2 e ZeRO-3 con 8 GPU. Escludi le attivazioni.",
+     "Ripeti per un modello da 7B e indica quali configurazioni entrano in una GPU da 64 GB (come quelle di Leonardo).",
+     "Stima la memoria delle attivazioni del tuo GPT da 124M con batch 8 e contesto 1024, e verificala con <code>max_memory_allocated</code>."],
+    "Tabella di memoria completa e stima delle attivazioni entro il 30%."),
+   P("Comunicazione collettiva e altri parallelismi",
+    [R("NCCL — Collective operations","https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html","AllReduce, AllGather, ReduceScatter."),
+     R("PyTorch — Distributed overview","https://pytorch.org/tutorials/beginner/dist_overview.html","Mappa degli strumenti."),
+     R("Shoeybi et al. — Megatron-LM",AX("1909.08053"),"§3: tensor parallelism, solo Figura 3.")],
+    "AllReduce = ReduceScatter + AllGather. Il ring all-reduce manda circa 2·(N−1)/N volte i dati, quasi indipendentemente dal numero di GPU.",
+    "Disegni le collettive e le provi su CPU con più processi.",
+    ["Disegna il ring all-reduce passo per passo con 4 GPU e un vettore diviso in 4 pezzi.",
+     "Script con <code>torch.multiprocessing.spawn</code>, backend gloo, 4 processi: <code>all_reduce</code>, <code>all_gather</code>, <code>reduce_scatter</code> su tensori che contengono il rank. Prevedi su carta il risultato di ogni rank.",
+     "Scrivi in 3 righe cosa dividono tensor parallel e pipeline parallel, e quale comunicazione richiedono."],
+    "Le uscite di ogni rank coincidono con le previsioni.")],
+  check:["Cosa sincronizza DDP e quando?","Quanta memoria per GPU con ZeRO-3 su 8 GPU per un modello da 1B?"]},
+
+ {t:"DDP con torchrun",goal:"Portare il tuo GPT su più GPU con DistributedDataParallel.",
+  parts:[
+   P("DDP nel tuo script",
+    [R("PyTorch — Getting started with DDP","https://pytorch.org/tutorials/intermediate/ddp_tutorial.html","Il tutorial base."),
+     R("PyTorch — DDP notes","https://pytorch.org/docs/stable/notes/ddp.html","Bucket dei gradienti e sovrapposizione con il backward.")],
+    "DDP fa l'all-reduce dei gradienti durante il backward, a bucket. Ogni processo legge una parte diversa dei dati e solo il rank 0 scrive log e checkpoint.",
+    "Rendi distribuito il tuo script di pretraining e lo provi senza GPU.",
+    ["Aggiungi <code>init_process_group</code>, <code>LOCAL_RANK</code> dalle variabili d'ambiente, modello avvolto in <code>DDP</code>.",
+     "Dati divisi per rank: ogni processo legge shard o offset diversi.",
+     "Log e checkpoint solo dal rank 0, <code>destroy_process_group</code> alla fine.",
+     "Test con <code>torchrun --nproc_per_node=2</code>, backend gloo, su CPU con un modello minuscolo. Verifica che i pesi dei due rank restano identici."],
+    "Due processi su CPU con pesi identici dopo 20 step."),
+   P("torchrun su due GPU",
+    [R("torchrun","https://pytorch.org/docs/stable/elastic/run.html","Variabili d'ambiente e lancio.")],
+    "Con l'accumulo dei gradienti, <code>no_sync()</code> evita l'all-reduce nei micro-step intermedi: si sincronizza solo all'ultimo.",
+    "Porti lo script su due GPU vere e misuri lo scaling.",
+    ["Aggiungi <code>no_sync()</code> nei micro-step di accumulo tranne l'ultimo.",
+     "Notebook Kaggle con 2×T4: lancia con <code>torchrun --nproc_per_node=2</code> e backend NCCL.",
+     "Misura token/s con 1 GPU e con 2 GPU. Calcola l'efficienza di scaling.",
+     "Ripeti senza <code>no_sync()</code> e misura la differenza."],
+    "Tabella 1 vs 2 GPU, con e senza <code>no_sync</code>.")],
+  check:["Perché si salva solo dal rank 0?","A cosa serve no_sync con l'accumulo dei gradienti?"]},
+
+ {t:"SLURM e il mondo HPC",goal:"Scrivere script sbatch da zero e capire l'ambiente di Leonardo.",
+  parts:[
+   P("Concetti di SLURM e di Leonardo",
+    [R("Slurm — Quick start user guide","https://slurm.schedmd.com/quickstart.html","Concetti e comandi."),
+     R("CINECA — Documentazione HPC","https://docs.hpc.cineca.it/","Sezioni su Leonardo: accesso, moduli, filesystem ($HOME, $WORK, $SCRATCH), partizioni, budget.")],
+    "SLURM assegna nodi ai job in coda secondo partizione, tempo e risorse richieste. Su Leonardo $HOME è piccolo, $WORK è del progetto e $SCRATCH è veloce ma temporaneo.",
+    "Avvii un cluster SLURM locale e impari i comandi di base.",
+    ["Avvia slurm-docker-cluster con <code>docker compose</code> e collegati al nodo di login.",
+     "Usa <code>sinfo</code>, <code>squeue</code>, <code>srun hostname</code>, <code>scontrol show node</code> e annota cosa mostra ciascuno.",
+     "Scrivi uno script <code>sbatch</code> minimo (nome, output, tempo, nodi, task) che stampa hostname e variabili <code>SLURM_*</code>.",
+     "Dopo la fine del job usa <code>sacct</code> per vederne stato e durata. Con <code>scancel</code> cancella un job in coda."],
+    "Un job eseguito e uno cancellato, con l'output letto dal file di log."),
+   P("Script sbatch per il training",
+    [R("sbatch (manuale)","https://slurm.schedmd.com/sbatch.html","Opzioni di risorse, array, dipendenze, segnali."),
+     R("slurm-docker-cluster","https://github.com/giovtorres/slurm-docker-cluster","Il cluster in Docker che usi per esercitarti.")],
+    "Un job lungo deve sapersi fermare e ripartire: <code>--signal</code> avvisa il programma prima della scadenza, lui salva il checkpoint e il job viene rimesso in coda.",
+    "Gli script che userai sul cluster vero, provati in locale.",
+    ["Job array da 4 elementi che lancia lo stesso script con 4 learning rate (<code>SLURM_ARRAY_TASK_ID</code>).",
+     "Due job in catena con <code>--dependency=afterok:&lt;jobid&gt;</code>: preprocessing, poi training.",
+     "Requeue: <code>--signal=USR1@60</code>, handler Python che salva il checkpoint e chiama <code>scontrol requeue $SLURM_JOB_ID</code>.",
+     "Script multi-nodo: MASTER_ADDR da <code>scontrol show hostnames $SLURM_JOB_NODELIST | head -n1</code>, poi <code>srun torchrun --nnodes=$SLURM_NNODES ...</code>."],
+    "I quattro script funzionano sul cluster in Docker.")],
+  check:["Perché su un cluster non si scrive in $HOME durante il training?","Come fai riprendere da solo un job che finisce il tempo?"]},
+
+ {t:"Giornata sul cluster vero",goal:"Lanciare il tuo GPT su più nodi e misurare lo scaling.",
+  parts:[
+   P("Preparazione",
+    [R("PyTorch — Multinode training","https://pytorch.org/tutorials/intermediate/ddp_series_multinode.html","Dal singolo nodo al multi-nodo."),
+     R("RunPod — Instant Clusters (Slurm)","https://docs.runpod.io/instant-clusters","Oppure Leonardo, se IT4LIA ha risposto.")],
+    "Il tempo sul cluster costa: tutto quello che si può provare in locale va provato prima.",
+    "Prepari tutto prima di accendere il cluster.",
+    ["Checklist scritta: codice testato in locale con 2 processi, dati sullo storage condiviso, allarme sul budget, comando per spegnere tutto.",
+     "Script sbatch per tre configurazioni: 1 nodo × 1 GPU, 1 nodo × N GPU, 2 nodi × N GPU. Ogni run dura 200 step.",
+     "Prova a vuoto delle tre configurazioni sul cluster Docker."],
+    "Checklist completa e tre script pronti."),
+   P("Lanci e scaling",
+    [R("Stas Bekman — Machine Learning Engineering",L.mle,"Capitoli su debug di NCCL e diagnosi dei problemi.")],
+    "L'efficienza di scaling è il throughput con N GPU diviso N volte il throughput con 1 GPU. Tra nodi diversi la rete diventa spesso il collo di bottiglia.",
+    "Accendi il cluster, fai le tre run, spegni.",
+    ["Lancia le tre configurazioni e registra tempo per step e token/s.",
+     "Se una run fallisce: <code>NCCL_DEBUG=INFO</code>, leggi il log e annota la causa.",
+     "Tabella di efficienza di scaling.",
+     "Spegni il cluster appena hai finito e annota il costo totale."],
+    "Tabella di scaling, cluster spento e costo annotato.")],
+  check:["Raddoppi le GPU ma il tempo per step non si dimezza: 3 possibili colli di bottiglia."]},
+
+ {t:"FSDP e checkpoint distribuiti",goal:"Shardare il modello con FSDP e sopravvivere alla caduta di un processo.",
+  parts:[
+   P("FSDP",
+    [R("PyTorch — FSDP2 (fully_shard)","https://pytorch.org/docs/stable/distributed.fsdp.fully_shard.html","L'API corrente."),
+     R("Zhao et al. — PyTorch FSDP",AX("2304.11277"),"§3: progetto.")],
+    "FSDP divide parametri, gradienti e stati dell'ottimizzatore. Prima di ogni blocco raccoglie i parametri con un all-gather e dopo li libera.",
+    "Applichi FSDP al tuo GPT e misuri quanta memoria risparmi.",
+    ["Applica <code>fully_shard</code> a ogni blocco del GPT e poi al modello intero.",
+     "Kaggle 2×T4: memoria di picco per GPU con DDP e con FSDP, a parità di batch.",
+     "Aumenta la dimensione del modello finché DDP va in out of memory. Verifica che FSDP regge ancora."],
+    "Tabella della memoria e la dimensione massima con DDP e con FSDP."),
+   P("Checkpoint distribuiti",
+    [R("PyTorch — Distributed checkpoint","https://pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html","Salvare e caricare stati shardati.")],
+    "Con FSDP ogni rank ha solo un pezzo dei pesi. Il checkpoint distribuito salva i pezzi in parallelo e li sa ricaricare anche con un numero di GPU diverso.",
+    "Simuli un guasto e riparti dall'ultimo checkpoint.",
+    ["Salva un checkpoint con <code>torch.distributed.checkpoint</code> ogni 50 step.",
+     "Durante il training uccidi un processo con <code>kill -9</code>.",
+     "Rilancia: lo script trova l'ultimo checkpoint e riparte dallo step giusto.",
+     "Confronta la curva di loss con una run senza interruzioni."],
+    "Ripresa automatica e curve sovrapposte.")],
+  check:["ZeRO-3 vs DDP: cosa risparmi in memoria e cosa paghi in comunicazione?"]}
+ ],
+ deliverable:"Capstone 01, parte 2: script sbatch, grafico di scaling, README che spiega le scelte.",
+ exam:["Cosa sincronizza esattamente DDP e quando?","ZeRO-3 vs DDP: cosa si risparmia in memoria e cosa si paga in comunicazione?","Scrivi a memoria uno script sbatch per 2 nodi × 4 GPU che lancia torchrun.","Perché su un cluster HPC non si scrive su $HOME durante il training?","Raddoppi le GPU ma il tempo per step non si dimezza: 3 possibili colli di bottiglia."]},
+
+{n:9,title:"Post-training, fine-tuning, inferenza LLM",
+ why:"È il ponte tra il tuo lavoro attuale (RAG, valutazione) e l'addestramento dei modelli.",
+ days:[
+ {t:"SFT e LoRA da zero",goal:"Implementare LoRA e fare un fine-tuning QLoRA su un modello open-weight.",
+  parts:[
+   P("LoRA da zero",
+    [R("Hu et al. — LoRA",AX("2106.09685"),"§4 ed equazione 3."),
+     R("Ouyang et al. — InstructGPT",AX("2203.02155"),"§3 e Figura 2: dove sta l'SFT nella pipeline.")],
+    "LoRA congela W e aggiunge un aggiornamento a basso rango B·A, scalato per α/r. B parte da zero, così all'inizio il modello è identico all'originale.",
+    "Implementi LoRA sul tuo GPT e verifichi le sue proprietà.",
+    ["<code>LoRALinear(base, r, alpha)</code>: congela <code>base</code>, A con init gaussiana (d_in × r), B a zero (r × d_out), uscita base(x) + (x·A·B)·α/r.",
+     "Applicalo alle proiezioni q e v del tuo GPT. Prima del training verifica che le uscite sono identiche al modello originale.",
+     "Conta i parametri addestrabili su carta (r·(d+k) per matrice) e con il codice, per r = 4, 8, 16.",
+     "Fine-tuning di 200 step su un testo diverso e fusione dei pesi (W + B·A·α/r): le uscite prima e dopo la fusione devono coincidere."],
+    "Uscite identiche all'inizio e dopo la fusione; conteggi giusti."),
+   P("QLoRA in pratica",
+    [R("Dettmers et al. — QLoRA",AX("2305.14314"),"§3: NF4 e double quantization."),
+     R("TRL — SFTTrainer","https://huggingface.co/docs/trl/sft_trainer","Supervised fine-tuning."),
+     R("Hugging Face — PEFT","https://huggingface.co/docs/peft","Configurazione LoRA."),
+     R("Transformers — Chat templates","https://huggingface.co/docs/transformers/chat_templating","Come si formattano le conversazioni.")],
+    "QLoRA quantizza il modello base a 4 bit e allena solo gli adapter LoRA in bf16. Nell'SFT la loss si calcola solo sulle risposte, non sui prompt.",
+    "Il primo fine-tuning di un modello vero, sul tuo dominio.",
+    ["Prepara 300–500 coppie domanda-risposta del tuo dominio (per esempio domande normative tipo Iurely) in formato chat.",
+     "Modello open-weight da 0,5–3B caricato in 4 bit, LoRA r = 16 su tutte le proiezioni lineari, <code>SFTTrainer</code> per 2 epoche.",
+     "10 domande di test fuori dal training: risposte prima e dopo, una accanto all'altra in una tabella.",
+     "Fondi l'adapter nel modello e salvalo."],
+    "Tabella prima/dopo su 10 domande, con un giudizio sintetico per ciascuna.")],
+  check:["Quanti parametri aggiunge LoRA con rank r su una matrice d×k?","Perché B è inizializzata a zero?"]},
+
+ {t:"Allineamento: RLHF e DPO",goal:"Derivare la loss DPO e confrontarla con l'approccio RLHF classico.",
+  parts:[
+   P("Da RLHF a DPO",
+    [R("Hugging Face — Illustrating RLHF","https://huggingface.co/blog/rlhf","Reward model e PPO spiegati."),
+     R("Rafailov et al. — DPO",AX("2305.18290"),"§4, equazione 7 e la derivazione in appendice A.")],
+    "RLHF allena un reward model e poi ottimizza la policy con PPO. DPO mostra che la stessa soluzione si ottiene con una loss di classificazione diretta sulle coppie di preferenze.",
+    "Ricavi la loss DPO e la scrivi in codice.",
+    ["Su carta: dal modello di Bradley-Terry, P(y_w ≻ y_l) = σ(r_w − r_l), sostituendo la reward implicita β·log(π/π_ref) fino all'equazione 7.",
+     "<code>logprobs(model, prompt, response)</code>: somma dei log-probabilità dei soli token della risposta.",
+     "<code>dpo_loss(pol_w, pol_l, ref_w, ref_l, beta)</code> scritta da te.",
+     "Test: se policy e reference coincidono la loss vale ln 2 ≈ 0,693."],
+    "Derivazione completa su carta e test a ln 2 superato."),
+   P("DPO con TRL",
+    [R("TRL — DPOTrainer","https://huggingface.co/docs/trl/dpo_trainer","Uso pratico.")],
+    "β controlla quanto la policy può allontanarsi dal modello di riferimento. Con β piccolo si allontana di più.",
+    "Allinei il modello SFT della lezione precedente con un piccolo dataset di preferenze.",
+    ["Dataset di preferenze: 200 coppie (prompt, risposta scelta, risposta rifiutata) del tuo dominio, oppure un sottoinsieme di un dataset pubblico.",
+     "<code>DPOTrainer</code> con il modello SFT come reference, β = 0,1.",
+     "Su un batch confronta la loss riportata da TRL con la tua <code>dpo_loss</code>.",
+     "Ripeti con β = 0,5 e confronta le reward margins nei log."],
+    "La tua loss coincide con quella di TRL e hai un confronto tra i due β.")],
+  check:["DPO vs RLHF con PPO: cosa elimina DPO?","Che ruolo ha β nella loss DPO?"]},
+
+ {t:"Inferenza: KV cache, sampling, quantizzazione, serving",goal:"Rendere veloce la generazione e servire un modello con un'API.",
+  parts:[
+   P("KV cache e sampling",
+    [R("Kwon et al. — vLLM / PagedAttention",AX("2309.06180"),"§2: il costo in memoria della KV cache."),
+     R("Holtzman et al. — Nucleus sampling",AX("1904.09751"),"§3: top-p.")],
+    "Senza cache ogni nuovo token ricalcola keys e values di tutto il prefisso. La cache li salva: memoria = 2 · strati · token · d_model · byte.",
+    "Rendi veloce la generazione del tuo GPT e scrivi le strategie di sampling.",
+    ["Aggiungi una KV cache al tuo GPT: alla prima chiamata il prompt intero, poi un token alla volta.",
+     "Verifica che i token generati in greedy sono identici con e senza cache.",
+     "Tempo per generare 500 token con e senza cache. Memoria della cache calcolata su carta e misurata.",
+     "Temperature, top-k e top-p scritti da te. Genera 3 testi per ogni impostazione."],
+    "Uscita identica con e senza cache e speedup misurato."),
+   P("Quantizzazione e serving",
+    [R("Frantar et al. — GPTQ",AX("2210.17323"),"Abstract e §3, per l'idea."),
+     R("Lin et al. — AWQ",AX("2306.00978"),"Abstract e §3, per l'idea."),
+     R("vLLM — Documentazione","https://docs.vllm.ai/","Quickstart e server compatibile OpenAI.")],
+    "La quantizzazione absmax per canale scala ogni riga di pesi nell'intervallo [−127, 127]. GPTQ e AWQ fanno meglio scegliendo come compensare l'errore.",
+    "Quantizzi a mano e poi servi il modello fine-tunato con vLLM.",
+    ["Quantizzazione int8 per canale di tutti i <code>nn.Linear</code> del tuo GPT: salva pesi int8 e scale, dequantizza nel forward.",
+     "Perplexity prima e dopo sullo stesso set di validazione, e dimensione del modello in MB.",
+     "Servi il modello SFT della lezione 1 con <code>vllm serve</code>.",
+     "Interrogalo con il client <code>openai</code> puntato al server locale e misura la latenza di 10 richieste."],
+    "Tabella perplexity/dimensione e modello che risponde via API.")],
+  check:["Perché la KV cache accelera la generazione? Quanta memoria occupa?","Effetto di temperatura → 0 e di top-p = 0,9."]},
+
+ {t:"Valutazione degli LLM",goal:"Valutare un modello con benchmark, perplexity e LLM-as-judge conoscendone i limiti.",
+  parts:[
+   P("Benchmark e perplexity",
+    [R("lm-evaluation-harness","https://github.com/EleutherAI/lm-evaluation-harness","README e lista dei task.")],
+    "La perplexity misura quanto il modello si aspetta il testo. I benchmark a scelta multipla confrontano le log-probabilità delle risposte possibili.",
+    "Confronti il modello base con quello fine-tunato su misure automatiche.",
+    ["Perplexity del modello base e di quello fine-tunato su un set del tuo dominio e su un testo generico.",
+     "<code>lm_eval</code> su hellaswag e arc_easy (con <code>--limit 500</code>) per entrambi.",
+     "Tabella e una frase su cosa ha guadagnato e cosa ha perso il fine-tuning."],
+    "Tabella con 4 numeri per modello."),
+   P("LLM-as-judge",
+    [R("Zheng et al. — Judging LLM-as-a-Judge",AX("2306.05685"),"§3: bias di posizione, verbosità, auto-preferenza.")],
+    "Un LLM giudice ha bias noti: preferisce la prima risposta, le risposte lunghe e il proprio stile. Si mitigano con rubriche precise e scambiando l'ordine.",
+    "Costruisci una valutazione con un giudice e ne misuri l'affidabilità.",
+    ["Rubrica scritta da te con 3 criteri e una scala da 1 a 5 per ciascuno.",
+     "30 domande del tuo dominio: il giudice confronta base e fine-tunato due volte, scambiando l'ordine.",
+     "Calcola quante volte il verdetto cambia scambiando l'ordine.",
+     "Valuta a mano 10 casi e misura l'accordo con il giudice. Inizia la sezione di valutazione del Capstone 04."],
+    "Percentuale di verdetti instabili e accordo giudice-umano su 10 casi.")],
+  check:["Quando faresti fine-tuning invece di RAG, e viceversa?"]}
+ ],
+ deliverable:"Capstone 04 avviato: modello open-weight fine-tunato con LoRA/DPO sul tuo dominio, valutato e servito con vLLM.",
+ exam:["Quanti parametri addestrabili aggiunge LoRA con rank r su una matrice d×k?","Perché la KV cache rende la generazione più veloce? Quanto costa in memoria?","DPO vs RLHF con PPO: cosa elimina DPO?","Effetto di temperature → 0 e di top-p = 0.9.","Quando faresti fine-tuning invece di RAG (e viceversa)?"]},
+
+{n:10,title:"Time Series I: statistica, validazione, baseline",
+ why:"Senza baseline statistiche solide e una validazione corretta, il deep learning sulle serie temporali è autoinganno.",
+ days:[
+ {t:"Fondamenti: componenti, decomposizione, stazionarietà",goal:"Leggere una serie: trend, stagionalità, autocorrelazione, trasformazioni.",
+  parts:[
+   P("Componenti e decomposizione",
+    [R("Forecasting: Principles and Practice (3ª ed.)",L.fpp,"Cap. 2 §2.1–2.4 e cap. 3 §3.1 (Box-Cox) e §3.6 (STL)."),
+     R("statsmodels — STL","https://www.statsmodels.org/stable/generated/statsmodels.tsa.seasonal.STL.html","Implementazione in Python.")],
+    "Una serie si scompone in trend, stagionalità e resto. Box-Cox stabilizza la varianza quando le oscillazioni crescono con il livello.",
+    "Scegli due serie e le scomponi.",
+    ["Scegli 2 serie: una con stagionalità forte (per esempio consumi elettrici orari o vendite mensili) e una rumorosa.",
+     "Per ciascuna: grafico, seasonal plot e subseries plot.",
+     "Box-Cox con λ scelto con il metodo di Guerrero (o con <code>scipy.stats.boxcox</code>) e grafico prima/dopo.",
+     "STL con <code>statsmodels</code>: grafico delle tre componenti e forza della stagionalità F_s = max(0, 1 − Var(R)/Var(S+R))."],
+    "Per ogni serie una frase che descrive trend e stagionalità, con F_s calcolata."),
+   P("Autocorrelazione e stazionarietà",
+    [R("Forecasting: Principles and Practice",L.fpp,"§2.8 (autocorrelazione) e §9.1 (stazionarietà e differenziazione).")],
+    "L'ACF misura la correlazione tra la serie e una sua copia spostata di k passi. Una serie è stazionaria se le sue proprietà non dipendono dal tempo. La differenziazione toglie il trend.",
+    "Scrivi l'ACF e guardi come cambia differenziando.",
+    ["<code>acf(x, nlags)</code> scritta da te con la formula di FPP §2.8. Confronta con <code>statsmodels.tsa.stattools.acf</code>.",
+     "Grafico dell'ACF delle due serie con le bande ±1,96/√T.",
+     "Differenziazione semplice e stagionale: ACF dopo ciascuna.",
+     "Scrivi quale combinazione rende la serie stagionale circa stazionaria."],
+    "ACF identica a statsmodels e una scelta di differenziazione motivata.")],
+  check:["Differenza tra trend, stagionalità e ciclo.","Cosa ti dice un'ACF che decresce lentamente?"]},
+
+ {t:"Baseline ed exponential smoothing",goal:"Avere baseline semplici imbattibili e capire ETS dalle equazioni.",
+  parts:[
+   P("Metodi semplici",
+    [R("Forecasting: Principles and Practice",L.fpp,"§5.2: mean, naive, seasonal naive, drift.")],
+    "Le baseline semplici sono il metro di paragone. Un modello che non batte il seasonal naive non serve.",
+    "Scrivi le quattro baseline e le valuti su un holdout.",
+    ["Funzioni <code>mean_f</code>, <code>naive_f</code>, <code>snaive_f</code>, <code>drift_f</code>: prendono la serie e l'orizzonte h e restituiscono la previsione.",
+     "Holdout: ultime 2 stagioni come test.",
+     "MAE e RMSE di ogni baseline sulle due serie.",
+     "Grafico con storia, test e le quattro previsioni."],
+    "Tabella delle baseline e grafico."),
+   P("Exponential smoothing",
+    [R("Forecasting: Principles and Practice",L.fpp,"Cap. 8 §8.1–8.3: SES, Holt, Holt-Winters."),
+     R("Nixtla — statsforecast",L.nixtla+"statsforecast/","AutoETS.")],
+    "SES fa una media pesata con pesi che calano in modo esponenziale. Holt aggiunge il trend, Holt-Winters la stagionalità.",
+    "Scrivi le ricorsioni e stimi i parametri minimizzando l'errore.",
+    ["SES dalle equazioni di FPP: livello aggiornato con α. Stima α minimizzando la SSE con <code>scipy.optimize.minimize</code>.",
+     "Holt-Winters additivo con α, β, γ e stato iniziale semplice.",
+     "Confronta con <code>AutoETS</code> di statsforecast sullo stesso holdout.",
+     "Aggiungi le righe alla tabella delle baseline."],
+    "Holt-Winters batte il seasonal naive sulla serie stagionale, oppure hai scritto perché no.")],
+  check:["Perché il seasonal naive è spesso difficile da battere?","Additivo vs moltiplicativo: come scegli?"]},
+
+ {t:"ARIMA e SARIMA",goal:"Identificare, stimare e controllare un modello ARIMA.",
+  parts:[
+   P("Stazionarietà e identificazione",
+    [R("Forecasting: Principles and Practice",L.fpp,"Cap. 9 §9.1–9.5."),
+     R("statsmodels — Test ADF","https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.adfuller.html","Test di stazionarietà (vedi anche kpss nella stessa sezione).")],
+    "ADF ha come ipotesi nulla la non stazionarietà, KPSS la stazionarietà: usarli insieme dà un quadro più solido. ACF e PACF suggeriscono gli ordini q e p.",
+    "Scegli d con i test e p, q leggendo i grafici.",
+    ["ADF e KPSS sulla serie, poi dopo una differenziazione. Tabella dei p-value.",
+     "Scegli d e scrivi il motivo.",
+     "ACF e PACF della serie differenziata: proponi p e q con le regole di FPP §9.5.",
+     "Stima 3 ARIMA vicini a quello proposto e confronta l'AICc."],
+    "Un modello scelto con test, grafici e AICc."),
+   P("SARIMA, regressori e diagnostica",
+    [R("Forecasting: Principles and Practice",L.fpp,"§9.9 (ARIMA stagionale) e cap. 10 §10.1–10.2 (regressione con errori ARIMA).")],
+    "SARIMA aggiunge termini stagionali. ARIMAX aggiunge variabili esterne. I residui di un buon modello sono rumore bianco: lo verifica il test di Ljung-Box.",
+    "Completi il modello con la stagionalità e lo confronti con AutoARIMA.",
+    ["SARIMA sulla serie stagionale: scegli (P,D,Q) dall'ACF ai lag stagionali.",
+     "Diagnostica: grafico dei residui, ACF dei residui, test di Ljung-Box.",
+     "<code>AutoARIMA</code> di statsforecast a confronto.",
+     "ARIMAX con variabili di calendario (festività, giorno della settimana) e confronto sull'holdout."],
+    "Ljung-Box superato e tre righe nuove nella tabella.")],
+  check:["Come leggi ACF e PACF per scegliere p e q?","Perché ADF e KPSS hanno ipotesi nulle opposte?"]},
+
+ {t:"Validazione corretta e metriche",goal:"Backtesting rigoroso e metriche che non ingannano.",
+  parts:[
+   P("Backtesting",
+    [R("Forecasting: Principles and Practice",L.fpp,"§5.10: cross-validation per serie temporali."),
+     R("statsforecast — Cross-validation",L.nixtla+"statsforecast/","Sezione cross-validation.")],
+    "Nel rolling-origin ci si mette in più punti del passato, si allena con i dati fino a lì e si prevedono i passi successivi. Nessun dato futuro entra nel training.",
+    "Scrivi la funzione di backtest che userai fino alla fine del programma.",
+    ["<code>backtest(series, model_fn, h, n_windows, step, expanding=True)</code> che restituisce un DataFrame con cutoff, data, valore vero e previsione.",
+     "Opzione per finestra espansiva o scorrevole.",
+     "Test: con una serie 1, 2, 3, … verifica a mano i cutoff e che nessuna finestra usi dati successivi al cutoff.",
+     "Applicala a seasonal naive ed ETS sulla serie stagionale."],
+    "Test dei cutoff superato e risultati coerenti con <code>cross_validation</code> di statsforecast."),
+   P("Metriche e leakage",
+    [R("Forecasting: Principles and Practice",L.fpp,"§5.8–5.9: accuratezza puntuale e distribuzionale."),
+     R("Hyndman & Koehler — Another look at measures of forecast accuracy","https://robjhyndman.com/papers/mase.pdf","Il paper del MASE.")],
+    "MAPE esplode vicino allo zero e penalizza in modo asimmetrico. MASE confronta l'errore con quello del naive in-sample ed è confrontabile tra serie diverse.",
+    "Scrivi le metriche e vedi con i tuoi occhi quanto il leakage gonfia i risultati.",
+    ["MAE, RMSE, MAPE, sMAPE e MASE da zero, con test su piccoli vettori calcolati a mano.",
+     "Copertura degli intervalli all'80% e al 95% per ETS nel backtest.",
+     "Leakage voluto: aggiungi come feature una media mobile centrata (che usa il futuro) a un modello di regressione. Confronta le metriche con e senza.",
+     "Scrivi in 3 righe come ti accorgeresti di quel leakage."],
+    "Metriche verificate e un esempio di leakage documentato.")],
+  check:["Perché lo split casuale è sbagliato per le serie temporali?","Perché MAPE è problematico? Cosa misura MASE?"]},
+
+ {t:"Molte serie, gerarchie",goal:"Passare da una serie a migliaia: modelli globali e riconciliazione.",
+  parts:[
+   P("Modelli locali e globali",
+    [R("Makridakis et al. — The M5 competition","https://doi.org/10.1016/j.ijforecast.2021.11.013","Risultati e lezioni: leggi abstract e conclusioni.")],
+    "Un modello locale si stima per ogni serie. Un modello globale si allena su tutte le serie insieme e impara pattern condivisi.",
+    "Scegli il dataset del Capstone 03 e fai il primo confronto.",
+    ["Scegli il dataset del Capstone 03, per esempio 500 serie di M5 a livello di prodotto e negozio.",
+     "Formato lungo (<code>unique_id</code>, <code>ds</code>, <code>y</code>) come vuole Nixtla.",
+     "Locale: seasonal naive e AutoETS per ogni serie con statsforecast.",
+     "Backtest con 3 finestre e MASE medio."],
+    "Prima tabella del Capstone 03."),
+   P("Riconciliazione",
+    [R("Forecasting: Principles and Practice",L.fpp,"Cap. 11 §11.1–11.3: bottom-up, top-down, MinT."),
+     R("Nixtla — hierarchicalforecast",L.nixtla+"hierarchicalforecast/","Riconciliazione in Python.")],
+    "Le previsioni ai vari livelli di una gerarchia (prodotto, negozio, totale) devono sommarsi in modo coerente. MinT le corregge tutte insieme usando la covarianza degli errori.",
+    "Costruisci la gerarchia e confronti i metodi di riconciliazione.",
+    ["Gerarchia totale → stato → negozio → prodotto, con la matrice di aggregazione S.",
+     "Verifica a mano che le previsioni non riconciliate non sono coerenti.",
+     "Bottom-up e MinT con <code>hierarchicalforecast</code>.",
+     "MASE per livello e tabella finale della parte 1 del Capstone 03."],
+    "Tabella per livello con i due metodi.")],
+  check:["Modello globale vs locale: vantaggi e svantaggi."]}
+ ],
+ deliverable:"Capstone 03, parte 1: benchmark di baseline statistiche con backtesting rigoroso e metriche scritte da te.",
+ exam:["Perché lo split casuale train/test è sbagliato per le serie temporali?","Perché MAPE è problematico? Cosa misura MASE?","Come leggi ACF/PACF per scegliere p e q?","Modello globale vs locale: vantaggi e svantaggi.","Che cos'è un intervallo di previsione e come lo valuti?"]},
+
+{n:11,title:"Time Series II: deep learning e foundation model",
+ why:"Ora che hai baseline oneste, puoi vedere dove il deep learning aiuta davvero.",
+ days:[
+ {t:"Feature engineering, LightGBM, DeepAR",goal:"Battere le baseline con un modello globale a feature e capire il forecasting probabilistico.",
+  parts:[
+   P("Feature senza leakage e LightGBM",
+    [R("Nixtla — mlforecast",L.nixtla+"mlforecast/","Lag, rolling e calendario senza leakage."),
+     R("LightGBM — Documentazione","https://lightgbm.readthedocs.io/","Parametri principali.")],
+    "Ogni feature deve essere calcolabile al momento della previsione. Nella strategia ricorsiva il modello usa le proprie previsioni come lag; in quella diretta c'è un modello per ogni passo dell'orizzonte.",
+    "Un modello globale a feature dentro il tuo backtest.",
+    ["Feature: lag 7, 14, 28; media mobile 7 e 28 calcolata sui dati già spostati; giorno della settimana, mese, festività.",
+     "LightGBM globale con strategia ricorsiva usando <code>mlforecast</code>.",
+     "Stessa cosa con strategia diretta.",
+     "Entrambi nel tuo backtest e righe nuove nella tabella del Capstone 03."],
+    "LightGBM nella tabella con MASE confrontabile con le baseline."),
+   P("Forecasting probabilistico con DeepAR",
+    [R("Salinas et al. — DeepAR",AX("1704.04110"),"§3: il modello probabilistico autoregressivo."),
+     R("Nixtla — neuralforecast",L.nixtla+"neuralforecast/","DeepAR e gli altri modelli neurali.")],
+    "DeepAR è una RNN che a ogni passo predice i parametri di una distribuzione. Le previsioni probabilistiche si ottengono campionando molte traiettorie.",
+    "Alleni DeepAR e valuti gli intervalli, non solo la previsione puntuale.",
+    ["DeepAR con <code>neuralforecast</code> sul dataset del Capstone 03.",
+     "Intervalli all'80% e al 95% e la loro copertura nel backtest.",
+     "Calcola il CRPS (o la pinball loss su 9 quantili) per DeepAR ed ETS.",
+     "Riga nella tabella del Capstone 03."],
+    "Copertura e CRPS di DeepAR ed ETS a confronto.")],
+  check:["Strategia ricorsiva vs diretta: pro e contro.","Come produce previsioni probabilistiche DeepAR?"]},
+
+ {t:"N-BEATS da zero",goal:"Implementare un modello neurale interpretabile per serie temporali.",
+  parts:[
+   P("L'architettura generica",
+    [R("Oreshkin et al. — N-BEATS",AX("1905.10437"),"§3.1–3.2 e Figura 1.")],
+    "Ogni blocco N-BEATS produce un backcast, che si sottrae all'input, e un forecast, che si somma all'uscita. È lo stacking doppiamente residuale.",
+    "Scrivi la versione generica di N-BEATS.",
+    ["Blocco: 4 strati fully connected ReLU, poi due teste lineari θ_b e θ_f, poi backcast e forecast lineari.",
+     "Stack di 3 blocchi con residuo sull'input e somma dei forecast.",
+     "Test delle shape: input (B, lookback), uscita (B, h).",
+     "Allena su finestre del dataset del Capstone 03 con loss MAE."],
+    "Modello che si allena e una prima val loss."),
+   P("Basi interpretabili",
+    [R("Oreshkin et al. — N-BEATS",AX("1905.10437"),"§3.3: basi di trend e stagionalità.")],
+    "Nella versione interpretabile il blocco di trend usa una base polinomiale e il blocco di stagionalità una base di Fourier. I coefficienti θ diventano leggibili.",
+    "Aggiungi le basi interpretabili e guardi cosa ha imparato il modello.",
+    ["Base di trend polinomiale di grado 3 e base di stagionalità con le armoniche di Fourier.",
+     "Stack di trend e stack di stagionalità.",
+     "Grafico del contributo dei due stack per 3 serie.",
+     "Nel backtest confronta con LightGBM e con le baseline del modulo 10."],
+    "Grafico di trend e stagionalità e riga nella tabella.")],
+  check:["Come funziona l'idea di basi interpretabili in N-BEATS?"]},
+
+ {t:"Transformer per serie temporali",goal:"Capire il dibattito DLinear vs PatchTST implementando entrambi.",
+  parts:[
+   P("DLinear",
+    [R("Zeng et al. — Are Transformers Effective for Time Series Forecasting? (DLinear)",AX("2205.13504"),"§1, §3 e la Tabella 2.")],
+    "DLinear scompone la serie con una media mobile e applica uno strato lineare al trend e uno al resto. Il paper mostra che spesso batte Transformer molto più complessi.",
+    "Implementi il modello più semplice del dibattito.",
+    ["Decomposizione con media mobile (kernel 25, padding replicato agli estremi).",
+     "Due <code>nn.Linear(lookback, h)</code>, uno per il trend e uno per il resto, sommati.",
+     "Allena e valuta nel tuo backtest.",
+     "Conta i parametri e confrontali con N-BEATS."],
+    "DLinear nella tabella con il numero di parametri."),
+   P("PatchTST",
+    [R("Nie et al. — PatchTST",AX("2211.14730"),"§3: patching e indipendenza dei canali."),
+     R("Lim et al. — Temporal Fusion Transformer",AX("1912.09363"),"§4, solo concettuale.")],
+    "PatchTST taglia la serie in patch, come il ViT con le immagini, e tratta ogni variabile in modo indipendente. Le patch riducono i token e danno a ciascuno un contesto locale.",
+    "Riusi il tuo blocco Transformer del modulo 6 per le serie temporali.",
+    ["Patching: lunghezza 16, stride 8, con proiezione lineare a d_model 128.",
+     "Position embedding appreso e 3 dei tuoi blocchi Transformer (senza maschera causale).",
+     "Testa lineare sull'output appiattito verso h. Normalizzazione per istanza (RevIN semplice: sottrai la media, dividi per la std).",
+     "Confronto finale nel backtest: PatchTST, DLinear, N-BEATS, LightGBM."],
+    "Tabella con i quattro modelli e una frase su chi vince sul tuo dataset.")],
+  check:["Cosa sostiene DLinear e cosa risponde PatchTST?"]},
+
+ {t:"Foundation model e anomalie",goal:"Provare i modelli zero-shot e chiudere il Capstone 03.",
+  parts:[
+   P("Foundation model zero-shot",
+    [R("Ansari et al. — Chronos",AX("2403.07815"),"§3."),
+     R("Das et al. — TimesFM",AX("2310.10688"),"Architettura e training, solo panoramica."),
+     R("Chronos (repo)","https://github.com/amazon-science/chronos-forecasting","Uso pratico.")],
+    "Chronos tokenizza i valori della serie e usa un language model. TimesFM è un decoder addestrato su patch. Entrambi prevedono senza training sul tuo dataset.",
+    "Aggiungi i foundation model alla tabella e chiudi il Capstone 03.",
+    ["Chronos (versione small) zero-shot nel tuo backtest, con intervalli.",
+     "TimesFM zero-shot, se gira sulla tua GPU.",
+     "Tabella finale: statistici, LightGBM, deep learning, foundation model. MASE, copertura e tempo di calcolo.",
+     "Scrivi 3 righe su quando sceglieresti ciascuna famiglia."],
+    "Tabella finale del Capstone 03 completa."),
+   P("Anomalie sui residui",
+    [R("Wu & Keogh — Current time series anomaly detection benchmarks are flawed",AX("2009.13807"),"Perché diffidare dei benchmark di anomaly detection.")],
+    "Un metodo semplice: togliere trend e stagionalità con STL e marcare i residui lontani dalla mediana più di k volte la MAD.",
+    "Un rilevatore di anomalie semplice, misurato su anomalie che inserisci tu.",
+    ["Residui STL della serie stagionale e z-score robusto: (r − mediana)/(1,4826·MAD).",
+     "Inserisci 10 anomalie artificiali: 5 picchi e 5 cambi di livello brevi.",
+     "Precision e recall al variare della soglia (2,5, 3, 3,5).",
+     "Annota come lo applicheresti ai dati degli attuatori GM."],
+    "Tabella precision/recall per soglia e una nota sull'applicazione reale.")],
+  check:["Quando un foundation model zero-shot è una buona scelta in produzione?"]}
+ ],
+ deliverable:"Capstone 03 completo: tabella statistici vs LightGBM vs deep learning vs foundation model, con backtesting e intervalli di previsione.",
+ exam:["Come funziona l'idea di basi interpretabili in N-BEATS?","Cosa sostiene il paper DLinear e cosa risponde PatchTST?","Quando un foundation model zero-shot è una buona scelta in produzione?","Come produce previsioni probabilistiche DeepAR?","Come scegli tra forecasting puntuale e probabilistico per un cliente?"]},
+
+{n:12,title:"MLOps, portfolio e preparazione al mercato",
+ why:"Trasformare il lavoro dei moduli precedenti in prove visibili per chi assume.",
+ days:[
+ {t:"Ciclo di vita del modello",goal:"Versionare dati e modelli e accorgersi quando il modello degrada.",
+  parts:[
+   P("Versionare dati e modelli",
+    [R("Chip Huyen — Designing Machine Learning Systems","https://www.oreilly.com/library/view/designing-machine-learning-systems/9781098107956/","Cap. 6: sviluppo e valutazione offline."),
+     R("DVC — Get started","https://dvc.org/doc/start","Versionamento dei dati."),
+     R("MLflow — Documentazione","https://mlflow.org/docs/latest/","Model registry.")],
+    "Git versiona il codice, DVC i dati, il model registry i modelli. Insieme permettono di dire quale modello è stato allenato su quali dati e con quale codice.",
+    "Rendi riproducibile uno dei capstone.",
+    ["DVC sui dati del Capstone 02: <code>dvc init</code>, <code>dvc add</code>, remote locale o S3.",
+     "Pipeline <code>dvc.yaml</code> con due stadi: preprocessing e training.",
+     "MLflow: registra il modello del Capstone 02 nel registry con metriche e parametri.",
+     "Prova: cambia un parametro, rilancia <code>dvc repro</code> e verifica che viene rieseguito solo lo stadio necessario."],
+    "Pipeline riproducibile e modello visibile nel registry."),
+   P("Monitoraggio e drift",
+    [R("Chip Huyen — Designing Machine Learning Systems","https://www.oreilly.com/library/view/designing-machine-learning-systems/9781098107956/","Cap. 8: distribution shift e monitoraggio.")],
+    "Data drift: cambia la distribuzione degli input. Concept drift: cambia la relazione tra input e target. Il PSI e il test di Kolmogorov-Smirnov misurano il primo.",
+    "Scrivi i test di drift e li metti in integrazione continua.",
+    ["PSI con 10 bin calcolati sui quantili del riferimento, scritto da te.",
+     "Test KS a due campioni da zero, confrontato con <code>scipy.stats.ks_2samp</code>.",
+     "Prova su dati sintetici: nessuno spostamento, spostamento della media, cambio di varianza.",
+     "GitHub Actions che esegue i test unitari delle tue funzioni di metrica e di drift a ogni push."],
+    "Test verdi su GitHub Actions e PSI/KS che reagiscono agli spostamenti sintetici.")],
+  check:["Data drift vs concept drift: esempi."]},
+
+ {t:"Serving",goal:"Mettere un modello dietro un'API e in una demo pubblica.",
+  parts:[
+   P("Export e runtime",
+    [R("PyTorch — Export ONNX","https://pytorch.org/docs/stable/onnx.html","Esportazione del modello.")],
+    "ONNX è un formato standard per il grafo del modello. ONNX Runtime lo esegue spesso più velocemente e senza PyTorch installato.",
+    "Esporti un modello e misuri latenza e throughput.",
+    ["Esporta in ONNX il modello del Capstone 02 (o la ResNet-18) con asse di batch dinamico.",
+     "Verifica che le uscite di ONNX Runtime coincidono con PyTorch (atol 1e-4).",
+     "Latenza con batch 1 e throughput con batch 32, per PyTorch e ONNX Runtime, su CPU e GPU.",
+     "Tabella dei risultati."],
+    "Uscite coincidenti e tabella latenza/throughput."),
+   P("API e demo",
+    [R("FastAPI","https://fastapi.tiangolo.com/","Tutorial base."),
+     R("Gradio — Quickstart","https://www.gradio.app/guides/quickstart","Per la demo."),
+     R("Hugging Face Spaces","https://huggingface.co/docs/hub/spaces","Pubblicazione della demo.")],
+    "Il batching raggruppa più richieste in un solo forward: aumenta il throughput ma aggiunge attesa a ogni richiesta.",
+    "Metti il modello dietro un'API e pubblichi una demo.",
+    ["Endpoint FastAPI <code>/predict</code> che riceve un'immagine e restituisce classi e score, con il modello ONNX.",
+     "Dockerfile e prova in locale con <code>docker run</code>.",
+     "Misura la latenza con 10 richieste concorrenti.",
+     "Demo Gradio del Capstone 02 o 04 pubblicata su Hugging Face Spaces."],
+    "Container che risponde e demo pubblica raggiungibile con un link.")],
+  check:["Latenza vs throughput: come li bilancia il batching?"]},
+
+ {t:"Portfolio",goal:"Quattro repository che un recruiter tecnico capisce in 2 minuti.",
+  parts:[
+   P("README dei capstone 01 e 02",
+    [R("nanoGPT (come esempio di README)","https://github.com/karpathy/nanoGPT","Chiarezza, riproducibilità, risultati.")],
+    "Un buon README dice in alto il problema e il risultato principale, poi come riprodurlo. I dettagli vanno in fondo.",
+    "Scrivi i primi due README seguendo la checklist del pannello Capstone.",
+    ["README del Capstone 01: problema, dati, approccio, tabella (loss, throughput, MFU, scaling), cosa non ha funzionato, come riprodurre, costo in ore GPU.",
+     "README del Capstone 02 con la stessa struttura e le immagini di Grad-CAM o delle predizioni.",
+     "Grafici puliti: assi con etichette e unità, legenda, titolo che dice la conclusione."],
+    "Due README completi secondo la checklist."),
+   P("README dei capstone 03 e 04 e pubblicazione",
+    [R("Make a README","https://www.makeareadme.com/","Checklist delle sezioni.")],
+    "Il test vero è far leggere il README a qualcuno che non conosce il progetto.",
+    "Completi gli altri due README e pubblichi.",
+    ["README del Capstone 03 con la tabella finale del benchmark.",
+     "README del Capstone 04 con la tabella prima/dopo e la valutazione LLM-as-judge.",
+     "Rendi pubblici i 4 repository, con licenza e <code>requirements.txt</code> o <code>pyproject.toml</code>.",
+     "Prova di riproduzione: clona un repository in una cartella nuova e segui il README alla lettera."],
+    "4 repository pubblici e una prova di riproduzione riuscita.")],
+  check:["Un estraneo riesce a riprodurre il tuo risultato principale dal README?"]},
+
+ {t:"Preparazione ai colloqui",goal:"Allenarsi su system design, teoria e codice a mano.",
+  parts:[
+   P("ML system design",
+    [R("Chip Huyen — Machine Learning Interviews","https://huyenchip.com/ml-interviews-book/","Capitoli su ML system design.")],
+    "Un esercizio di system design si struttura così: requisiti, metriche, dati, modello, training, serving, monitoraggio. Prima chiarire, poi progettare.",
+    "Un esercizio di system design scritto, a tempo.",
+    ["Timer di 45 minuti: progetta «previsione della domanda giornaliera per una catena di 500 negozi».",
+     "Struttura: requisiti, metrica di business e metrica del modello, dati e feature, baseline, modello, backtesting, serving, monitoraggio, rischi.",
+     "Allo scadere rileggi e segna in rosso cosa manca rispetto alla struttura."],
+    "Un documento di 1–2 pagine scritto entro i 45 minuti."),
+   P("Teoria e codice a mano",
+    [],
+    "Nessuna lettura nuova. Rileggi solo le note Feynman dei giorni segnati 🔁.",
+    "Simuli la parte tecnica di un colloquio.",
+    ["Estrai a caso 10 domande dagli esami dei moduli 1–11 e rispondi per iscritto, senza appunti.",
+     "Scrivi su carta un blocco Transformer completo in 20 minuti, con le shape di ogni tensore.",
+     "Correggi tutto con le fonti e segna 🔁 gli argomenti deboli."],
+    "Almeno 7 risposte su 10 da 2 punti e il blocco Transformer senza errori di shape.")],
+  check:["Quali argomenti ti fanno ancora esitare? Segnali 🔁."]},
+
+ {t:"Chiusura ed esame finale",goal:"Esame finale, CV aggiornato, retrospettiva generale.",m:[10,30],
+  parts:[
+   P("CV e retrospettiva",
+    [],
+    "Rileggi i README dei capstone: sono la base del CV.",
+    "Trasformi i progetti in righe di CV e chiudi il programma.",
+    ["Aggiorna CV e LinkedIn: una riga per capstone con il risultato misurabile e il link al repository.",
+     "Scegli il capstone per un post tecnico e scrivine la scaletta.",
+     "Retrospettiva generale: cosa sai fare ora che prima non sapevi, cosa resta debole, prossimi 3 passi."],
+    "CV aggiornato, scaletta del post e retrospettiva scritta.")],
+  check:[]}
+ ],
+ deliverable:"4 capstone pubblici, CV aggiornato, un post tecnico.",
+ exam:[]}
+];
+
+const CAPSTONES=[
+ {id:"c1",t:"GPT da zero in italiano",w:"Moduli 6–8",d:"Pretraining su singola GPU, poi multi-GPU e multi-nodo con SLURM.",shows:"PyTorch a fondo, Transformer, scaling, HPC"},
+ {id:"c2",t:"Detection o segmentazione su un problema reale",w:"Moduli 4–5, 12",d:"Fine-tuning, metriche scritte da te, demo pubblica.",shows:"Computer vision end-to-end"},
+ {id:"c3",t:"Benchmark di forecasting",w:"Moduli 10–11",d:"Statistici vs LightGBM vs deep learning vs foundation model.",shows:"Time series rigorose"},
+ {id:"c4",t:"LLM fine-tunato con LoRA/DPO",w:"Moduli 9, 12",d:"Sul tuo dominio (es. normativo), con serving e valutazione.",shows:"LLM applicati in produzione"}
+];
+const FINAL=["Deriva la backpropagation di un MLP a 2 strati con softmax + cross-entropy.",
+ "Scrivi a memoria in PyTorch un blocco Transformer con attention causale (pseudocodice accettato, ma con le shape giuste).",
+ "Spiega come addestreresti un modello da 1B parametri su 64 GPU: dati, parallelismo, iperparametri, checkpoint, monitoraggio.",
+ "Progetta il backtesting per un sistema di previsione della domanda giornaliera su 10.000 prodotti.",
+ "Spiega la differenza tra detection a due stadi, a uno stadio e DETR.",
+ "Il tuo training diverge dopo 20.000 step: procedura di diagnosi."];
+
+const SOURCES=[
+ ["Matematica",[R("Mathematics for Machine Learning",L.mml,"PDF gratuito"),R("3Blue1Brown — Linear Algebra","https://www.3blue1brown.com/topics/linear-algebra"),R("3Blue1Brown — Calculus","https://www.3blue1brown.com/topics/calculus")]],
+ ["Deep learning",[R("Understanding Deep Learning (Prince)",L.udl,"PDF gratuito"),R("Dive into Deep Learning",L.d2l,"Versione PyTorch")]],
+ ["PyTorch",[R("Tutorial ufficiali",L.pt),R("Documentazione","https://pytorch.org/docs/stable/index.html")]],
+ ["Da zero",[R("Karpathy — Neural Networks: Zero to Hero",L.z2h)]],
+ ["Training",[R("Karpathy — A Recipe for Training Neural Networks","http://karpathy.github.io/2019/04/25/recipe/")]],
+ ["LLM",[R("Stanford CS336",L.cs336),R("Raschka — LLMs from scratch","https://github.com/rasbt/LLMs-from-scratch")]],
+ ["Distribuito",[R("The Ultra-Scale Playbook",L.usp),R("Bekman — Machine Learning Engineering",L.mle)]],
+ ["Cluster",[R("CINECA — Documentazione HPC","https://docs.hpc.cineca.it/"),R("Slurm","https://slurm.schedmd.com/quickstart.html")]],
+ ["Computer vision",[R("Stanford CS231n",L.cs231),R("timm","https://huggingface.co/docs/timm/index")]],
+ ["Time series",[R("Forecasting: Principles and Practice",L.fpp,"Gratuito online"),R("Nixtla",L.nixtla)]],
+ ["Sistemi",[R("Chip Huyen — Designing ML Systems","https://www.oreilly.com/library/view/designing-machine-learning-systems/9781098107956/")]]
+];
+
+const SETUP=[
+ {k:"s0",t:"Repo dl-reboot/",d:"Struttura per moduli, AI_LOG.md, RETRO.md, notes/. Mazzo Anki «DL Reboot»."},
+ {k:"s1",t:"Scrivere a info-it4lia@cineca.it",d:"Presenta PheasyAI/Iurely e chiedi quali call di accesso sono aperte. I tempi possono essere lunghi: fallo durante il modulo 1."},
+ {k:"s2",t:"Riprendere i contatti in AI4I",d:"È l'ente che gestisce i servizi della AI Factory alle imprese."},
+ {k:"s3",t:"Chiedere i corsi a training-it4lia@cineca.it",d:"Formazione HPC/AI disponibile."},
+ {k:"s4",t:"Ubuntu in dual boot sul nuovo portatile",d:"Driver NVIDIA, poi PyTorch con CUDA dalla pagina Get started. Verifica torch.cuda.is_available()."},
+ {k:"s5",t:"Docker + NVIDIA Container Toolkit",d:"Per riprodurre l'ambiente dei cluster in locale."},
+ {k:"s6",t:"Editor senza AI",d:"Disattiva Copilot e ogni completamento inline (in VS Code: estensione disabilitata e suggerimenti inline spenti)."},
+ {k:"s7",t:"Account Kaggle con GPU verificata",d:"Serve per i 2×T4 nel modulo 8 (DDP su due GPU)."},
+ {k:"s8",t:"Account RunPod con allarme di spesa",d:"Solo per la giornata sul cluster multi-nodo, se Leonardo non è disponibile."}
+];
+
+/* ============================================================
+   STATO
+   ============================================================ */
+const LS="dlreboot.v1";
+const blank=()=>({days:{},exams:{},retro:{},ailog:[],setup:{},caps:{},final:{},updatedAt:0});
+let S=blank();
+try{const raw=localStorage.getItem(LS); if(raw) S=Object.assign(blank(),JSON.parse(raw));}catch(e){}
+/* giorni completati con la vecchia giornata a blocchi: restano completati */
+function migrate(){for(const st of Object.values(S.days)){const b=st&&st.b;if(b&&b.cod&&b.fey&&!("e0" in b))Object.assign(b,{rip:true,ex:true,t0:true,e0:true,t1:true,e1:true,chi:true})}}
+migrate();
+let ui={tab:"programma",week:null,day:null,panel:null};
+try{const u=JSON.parse(localStorage.getItem(LS+".ui")||"null"); if(u) Object.assign(ui,u);}catch(e){}
+if(ui.panel==="pausa") ui.panel=null;
+
+let dbRef=null, saving=false, again=false, tmr=null, syncState="local";
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function saveUi(){try{localStorage.setItem(LS+".ui",JSON.stringify(ui))}catch(e){}}
+function commit(){S.updatedAt=Date.now();saveLocal();clearTimeout(tmr);tmr=setTimeout(flush,1200);renderStats();}
+async function flush(){
+  if(!dbRef) return;
+  if(saving){again=true;return}
+  saving=true;
+  try{await dbRef.set({json:JSON.stringify(S),updatedAt:S.updatedAt});setSync("on")}
+  catch(e){setSync("local")}
+  saving=false;
+  if(again){again=false;flush()}
+}
+function setSync(s){syncState=s;const el=document.getElementById("sync");if(el){el.className="sync"+(s==="on"?" on":"");el.lastChild.textContent=s==="on"?" Salvato sul tuo account":" Salvato in questo browser"}}
+async function initDb(){
+  try{
+    if(!window.claude||!window.claude.use) return;
+    const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+    if(!db||!user) return;
+    const id=await user.id(); if(!id) return;
+    dbRef=db.doc("data/users/"+id+"/progress");
+    const snap=await dbRef.get();
+    if(snap.exists){
+      const d=snap.data();
+      if((d.updatedAt||0)>(S.updatedAt||0)){S=Object.assign(blank(),JSON.parse(d.json));migrate();saveLocal();render();}
+      else if((S.updatedAt||0)>(d.updatedAt||0)){flush();}
+    } else if(S.updatedAt){flush();}
+    setSync("on");
+  }catch(e){setSync("local")}
+}
+
+/* ============================================================
+   LEZIONI E CALCOLI (nessuna data: si va avanti al proprio ritmo)
+   ============================================================ */
+function iso(dt){return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0")}
+const key=(w,i)=>"w"+w+"d"+i;
+/* std = lezione normale, exam = ultima lezione con esame di modulo, final = ultima lezione del programma */
+function lessonKind(w,i){return i<w.days.length-1?"std":w.exam.length?"exam":"final"}
+function partMin(w,i){return w.days[i].m||(lessonKind(w,i)==="std"?[30,45]:[20,35])}
+function blocksFor(w,i){
+  const d=w.days[i],k=lessonKind(w,i),[mt,me]=partMin(w,i);
+  const b=[{k:"rip",t:"Ripasso Anki",m:10}];
+  if(k==="exam") b.push({k:"ex",t:"Esame di fine modulo",m:45});
+  if(k==="final") b.push({k:"ex",t:"Esame finale",m:120});
+  d.parts.forEach((p,j)=>b.push({k:"t"+j,t:`Parte ${j+1} · Teoria`,m:mt},{k:"e"+j,t:`Parte ${j+1} · Esercizio`,m:me}));
+  b.push({k:"chi",t:k==="std"?"Chiusura: nota Feynman + flashcard":"Chiusura: Feynman, flashcard, retrospettiva",m:15});
+  return b;
+}
+const lessonMin=(w,i)=>blocksFor(w,i).reduce((a,b)=>a+b.m,0);
+const hm=m=>Math.floor(m/60)+" h "+String(m%60).padStart(2,"0");
+function dayDone(w,i){const st=S.days[key(w.n,i)];if(!st||!st.b) return false;return blocksFor(w,i).every(b=>st.b[b.k])}
+function studyDays(w){return w.days.map((d,i)=>i)}
+function weekPct(w){const ds=studyDays(w);const done=ds.filter(i=>dayDone(w,i)).length;return ds.length?done/ds.length:0}
+function totalHours(){return Object.values(S.days).reduce((a,s)=>a+(Number(s.h)||0),0)}
+const PLAN_HOURS=Math.round(WEEKS.reduce((a,w)=>a+w.days.reduce((x,d,i)=>x+lessonMin(w,i),0),0)/60);
+function examScore(n){const e=S.exams["w"+n];const W=WEEKS.find(x=>x.n===n);if(!e||!W||!W.exam.length) return null;const vals=W.exam.map((q,i)=>e.s?e.s[i]:undefined);if(vals.some(v=>v===undefined)) return null;const tot=vals.reduce((a,b)=>a+b,0);return {tot,max:W.exam.length*2,pct:tot/(W.exam.length*2)}}
+/* la prossima lezione è la prima non completata */
+function current(){
+  for(const w of WEEKS) for(let i=0;i<w.days.length;i++) if(!dayDone(w,i)) return {w:w.n,d:i};
+  const last=WEEKS[WEEKS.length-1];return {w:last.n,d:last.days.length-1,after:true};
+}
+function aiWeekStats(n){const es=S.ailog.filter(e=>e.week===n);const help=es.filter(e=>e.mode==="aiuto");return {all:es.length,help:help.length,alone:help.filter(e=>e.alone==="si").length}}
+function bannedWeek(){const c=current();const prev=aiWeekStats(c.w-1);return prev.alone>5?c.w:null}
+
+/* ============================================================
+   UTILITÀ UI
+   ============================================================ */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const strip=s=>String(s).replace(/<[^>]+>/g,"");
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,1800)}
+async function copy(text,el){
+  try{await navigator.clipboard.writeText(text);toast("Copiato negli appunti")}
+  catch(e){if(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)}toast("Testo selezionato: premi Cmd/Ctrl+C")}
+}
+const res=r=>`<li><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a>${r.n?`<span class="note">${esc(r.n)}</span>`:""}</li>`;
+
+/* ============================================================
+   RENDER: HEADER
+   ============================================================ */
+function renderStats(){
+  const all=WEEKS.flatMap(w=>studyDays(w).map(i=>[w,i]));
+  const done=all.filter(([w,i])=>dayDone(w,i)).length;
+  const passed=WEEKS.filter(w=>{const s=examScore(w.n);return s&&s.pct>=.7}).length;
+  const c=current();
+  const where=c.after?"Finito":`M${c.w} · L${c.d+1}`;
+  document.getElementById("stats").innerHTML=`
+   <div class="stat"><b>${done}/${all.length}</b><span>lezioni completate</span></div>
+   <div class="stat"><b>${Math.round(totalHours())}/${PLAN_HOURS}</b><span>ore registrate</span></div>
+   <div class="stat"><b>${passed}/11</b><span>esami superati</span></div>
+   <div class="stat"><b>${where}</b><span>prossima lezione</span></div>
+   <div class="sync${syncState==="on"?" on":""}" id="sync"><i></i> ${syncState==="on"?"Salvato sul tuo account":"Salvato in questo browser"}</div>`;
+  const b=bannedWeek();
+  document.getElementById("banner").innerHTML=b?`<div class="banner">Modulo ${b}: AI vietata. Nel modulo precedente più di 5 richieste di aiuto erano cose a cui potevi arrivare da solo.</div>`:"";
+}
+
+/* ============================================================
+   RENDER: PROGRAMMA
+   ============================================================ */
+function goToday(){const c=current();ui.week=c.w;ui.day=c.d;ui.panel=null;saveUi();render()}
+function renderProgramma(){
+  if(ui.week==null&&!ui.panel){const c=current();ui.week=c.w;ui.day=c.d}
+  const c=current();
+  const side=`<aside class="weeks" aria-label="Moduli">
+    <button class="todaybtn" id="gotoday">Riprendi da dove sei →</button>
+    ${WEEKS.map(w=>{const p=Math.round(weekPct(w)*100);const cur=!ui.panel&&ui.week===w.n;const dn=studyDays(w).filter(i=>dayDone(w,i)).length;return `
+      <button class="wk${c.w===w.n&&!c.after?" istoday":""}" data-week="${w.n}" aria-current="${cur}">
+        <span class="n">${String(w.n).padStart(2,"0")}</span>
+        <span class="t">${esc(w.title)}</span>
+        <span class="d">${dn}/${w.days.length} lezioni<span class="bar"><i style="width:${p}%"></i></span></span>
+      </button>`}).join("")}
+    <div class="sidesep">Riferimenti</div>
+    ${[["setup","Setup, hardware, CINECA","⚙"],["capstone","Capstone","◆"],["finale","Esame finale","✎"],["fonti","Tutte le fonti","§"]].map(([k,l,i])=>`<button class="wk extra" data-panel="${k}" aria-current="${ui.panel===k}"><span class="n">${i}</span><span class="t">${l}</span><span class="d"></span></button>`).join("")}
+  </aside>`;
+  let main="";
+  if(ui.panel) main=renderPanel(ui.panel); else main=renderWeek(WEEKS.find(w=>w.n===ui.week));
+  return `<div class="prog">${side}<section class="sheet" id="sheet">${main}</section></div>`;
+}
+
+function renderWeek(w){
+  if(ui.day==null||ui.day>=w.days.length) ui.day=0;
+  const c=current();
+  const tabs=w.days.map((d,i)=>{const cls=["day"];if(dayDone(w,i))cls.push("done");if(c.w===w.n&&c.d===i&&!c.after)cls.push("today");
+    return `<button class="${cls.join(" ")}" data-day="${i}" aria-pressed="${ui.day===i}"><b>Lezione ${i+1}</b><small>${esc(d.t.split(/[:+—]/)[0].trim().slice(0,22))}</small></button>`}).join("");
+  return `
+   <p class="eyebrow">Modulo ${w.n} · ${w.days.length} lezioni da 2,5–3 ore</p>
+   <h2>${esc(w.title)}</h2>
+   <p class="why">${esc(w.why)}</p>
+   <div class="days" role="group" aria-label="Lezioni">${tabs}</div>
+   ${renderDay(w,ui.day)}
+   ${renderWeekBottom(w)}`;
+}
+function renderDay(w,i){
+  const d=w.days[i];const k=key(w.n,i);const st=S.days[k]||{};const b=st.b||{};
+  const kind=lessonKind(w,i);const [mt,me]=partMin(w,i);
+  const routine=blocksFor(w,i).map(x=>`<label class="rt${b[x.k]?" on":""}"><input type="checkbox" id="${k}-${x.k}" data-blk="${x.k}" ${b[x.k]?"checked":""}><span><b>${x.t}</b><small>${x.m} min</small></span></label>`).join("");
+  const parts=d.parts.map((p,j)=>`
+   <div class="part">
+     <h4 class="ptitle"><span>Parte ${j+1}</span>${esc(p.t)}</h4>
+     <div class="cols">
+       <div class="sec"><h4>Teoria <em>${mt} min</em></h4>${p.f?`<p class="focus">${p.f}</p>`:""}${p.r.length?`<ul class="res">${p.r.map(res).join("")}</ul>`:""}</div>
+       <div class="sec"><h4>Esercizio <em>${me} min</em></h4><p>${p.d}</p><ol class="steps mt">${p.s.map(x=>`<li>${x}</li>`).join("")}</ol><p class="done-when"><b>Fatto quando</b>${p.ok}</p></div>
+     </div>
+   </div>`).join("");
+  return `
+   <div class="dayhead">
+     <div>
+       <p class="eyebrow">Lezione ${i+1} di ${w.days.length} · circa ${hm(lessonMin(w,i))}${kind==="exam"?" · giorno d'esame":kind==="final"?" · esame finale":""}</p>
+       <h3 style="margin-top:4px">${esc(d.t)}</h3>
+     </div>
+     <button class="btn ghost small" data-copyprompt="${w.n}-${i}">Copia prompt di interrogazione</button>
+   </div>
+   <div class="goal"><b>Obiettivo della lezione</b>${esc(d.goal)}</div>
+   ${kind==="exam"?`<p class="callout mt">Si comincia con l'esame di fine modulo: 45 minuti, regole in fondo alla pagina. Poi le due parti, più brevi del solito.</p>`:kind==="final"?`<p class="callout mt">Si comincia con l'esame finale: 2 ore, domande nel pannello Esame finale. Poi una sola parte breve.</p>`:""}
+   ${parts}
+   ${d.check.length?`<div class="sec mt" style="margin-top:26px"><h4>Verifica di fine lezione <em>a voce alta, senza appunti</em></h4><ul class="checkq">${d.check.map(q=>`<li>${esc(q)}</li>`).join("")}</ul></div>`:""}
+   <div class="sec" style="margin-top:22px"><h4>La lezione <em>spunta mentre procedi</em></h4><div class="routine" data-daykey="${k}">${routine}</div></div>
+   <div class="row" style="margin-top:14px">
+     <label class="f">Ore studiate<input type="number" id="${k}-h" data-dayfield="h" data-daykey="${k}" min="0" max="12" step="0.5" value="${esc(st.h??"")}" style="width:110px"></label>
+     <label class="f grow">Note del giorno (cosa non ho capito, cosa rivedere)<input type="text" id="${k}-n" data-dayfield="n" data-daykey="${k}" value="${esc(st.n??"")}"></label>
+     <label class="f" style="flex-direction:row;align-items:center;gap:8px;padding-bottom:8px"><input type="checkbox" id="${k}-r" data-dayfield="r" data-daykey="${k}" ${st.r?"checked":""}> 🔁 da ripassare</label>
+   </div>`;
+}
+const EXAM_RULES=[
+ ["Quando","Ultima lezione del modulo, primo blocco, prima di toccare codice."],
+ ["Durata","45 minuti. Esame finale: 120."],
+ ["Come","Carta e penna. Niente appunti, siti o AI. Telefono in un'altra stanza."],
+ ["Voto","0 = non so o sbagliato · 1 = idea giusta ma incompleta · 2 = completa, con formula o disegno, la saprei spiegare."],
+ ["Superato","Almeno il 70% del punteggio massimo."],
+ ["Dopo","Correggi tu con le fonti del modulo, in un altro colore. Poi, se vuoi, interrogazione AI solo sui punti da 0 e 1."],
+ ["Gli zeri","Ogni domanda da 0 diventa una flashcard e torna in coda all'esame del modulo dopo."],
+ ["Archivio","Fotografa il foglio in exams/mNN.jpg."]
+];
+function renderExam(w,id,qs,title,thr=.7){
+  const e=S.exams[id]||{};const s=e.s||{};
+  const scored=qs.every((q,i)=>s[i]!==undefined);
+  const tot=qs.reduce((a,q,i)=>a+(s[i]||0),0),max=qs.length*2;
+  const pct=max?tot/max:0;
+  return `<div class="block"><h3>${title}</h3>
+   <div class="rules">${EXAM_RULES.map(([a,b])=>`<div><b>${a}</b>${esc(b)}</div>`).join("")}</div>
+   <div data-exam="${id}">${qs.map((q,i)=>`<div class="q"><span class="qn">${i+1}.</span><span>${esc(q)}</span><span class="seg" role="group" aria-label="Voto domanda ${i+1}">${[0,1,2].map(v=>`<button data-q="${i}" data-v="${v}" aria-pressed="${s[i]===v}">${v}</button>`).join("")}</span></div>`).join("")}</div>
+   <div class="score">
+     <b style="font-variant-numeric:tabular-nums">${tot}/${max}</b>
+     ${scored?`<span class="pill ${pct>=thr?"ok":"bad"}">${pct>=thr?"Superato":"Da ripetere"} · ${Math.round(pct*100)}%</span>`:`<span class="pill mute">Assegna un voto a ogni domanda</span>`}
+     <label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="${id}-clean" data-examclean="${id}" ${e.clean?"checked":""}> Fatto senza appunti né AI</label>
+   </div></div>`;
+}
+function renderWeekBottom(w){
+  const id="w"+w.n;const r=S.retro[id]||{};
+  return `
+   <div class="block"><h3>Consegna del modulo</h3><p class="callout">${w.deliverable}</p></div>
+   ${w.exam.length?renderExam(w,id,w.exam,"Esame di fine modulo"):""}
+   <div class="block"><h3>Retrospettiva di fine modulo</h3>
+     <div class="stack" data-retro="${id}">
+       <label class="f">Cosa ho capito davvero<textarea id="${id}-r1" data-rf="a">${esc(r.a)}</textarea></label>
+       <label class="f">Cosa ho solo visto ma non saprei rifare<textarea id="${id}-r2" data-rf="b">${esc(r.b)}</textarea></label>
+       <label class="f">Una cosa da cambiare nel prossimo modulo<textarea id="${id}-r3" data-rf="c">${esc(r.c)}</textarea></label>
+     </div>
+   </div>`;
+}
+
+function renderPanel(p){
+  if(p==="setup") return `<p class="eyebrow">Prima del modulo 1</p><h2>Setup, hardware, CINECA</h2>
+   <p class="why">Il nuovo portatile con RTX 5090 (24 GB) copre quasi tutto il programma in locale. Il cloud serve solo per provare DDP su due GPU (Kaggle, modulo 8) e il cluster multi-nodo (RunPod o Leonardo). Finché il portatile non arriva, usa Kaggle o Colab e Docker sul Mac.</p>
+   <div class="block"><h3>Checklist</h3><div class="stack">${SETUP.map(s=>`<label class="rt${S.setup[s.k]?" on":""}"><input type="checkbox" id="setup-${s.k}" data-setup="${s.k}" ${S.setup[s.k]?"checked":""}><span><b>${esc(s.t)}</b><small style="font-family:var(--f-body)">${esc(s.d)}</small></span></label>`).join("")}</div></div>
+   <div class="block"><h3>Dove gira cosa</h3><div class="tw"><table><thead><tr><th>Risorsa</th><th>Uso</th><th>Costo</th></tr></thead><tbody>
+    <tr><td>Portatile, RTX 5090 24 GB</td><td>Moduli 1–7, 9–12: tutto il training su singola GPU</td><td>—</td></tr>
+    <tr><td><a href="https://www.kaggle.com/docs/notebooks" target="_blank" rel="noopener">Kaggle Notebooks</a> (2×T4)</td><td>Modulo 8: DDP e FSDP su due GPU</td><td>Gratis, con quota settimanale</td></tr>
+    <tr><td><a href="https://docs.runpod.io/instant-clusters" target="_blank" rel="noopener">RunPod Instant Cluster</a> con Slurm</td><td>Modulo 8, lezione 4: multi-nodo</td><td>A secondi, 2–3 ore in tutto</td></tr>
+    <tr><td><a href="https://it4lia-aifactory.eu/" target="_blank" rel="noopener">IT4LIA AI Factory</a> (Leonardo)</td><td>Accesso reale a CINECA come startup</td><td>Gratuito per chi è idoneo</td></tr>
+   </tbody></table></div></div>
+   <div class="block"><h3>Contatti IT4LIA</h3><dl class="kv"><dt>Info</dt><dd>info-it4lia@cineca.it</dd><dt>Supporto</dt><dd>support-it4lia@cineca.it</dd><dt>Formazione</dt><dd>training-it4lia@cineca.it</dd></dl></div>`;
+  if(p==="capstone") return `<p class="eyebrow">Il tuo portfolio</p><h2>Capstone</h2><p class="why">Quattro progetti pubblici che dimostrano le quattro aree del programma.</p>
+   <div class="block"><div class="tw"><table><thead><tr><th>Progetto</th><th>Quando</th><th>Cosa dimostra</th><th>Stato</th></tr></thead><tbody>
+   ${CAPSTONES.map(c=>`<tr><td><b>${esc(c.t)}</b><br><span class="muted">${esc(c.d)}</span></td><td>${c.w}</td><td>${esc(c.shows)}</td><td><select id="cap-${c.id}" data-cap="${c.id}">${["Da fare","In corso","Fatto","Pubblicato"].map(o=>`<option ${S.caps[c.id]===o?"selected":""}>${o}</option>`).join("")}</select></td></tr>`).join("")}
+   </tbody></table></div></div>
+   <div class="block"><h3>Ogni README deve avere</h3><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>Il problema in due righe</li><li>Dati e come ottenerli</li><li>L'approccio e le scelte fatte</li><li>Una tabella dei risultati</li><li>Cosa non ha funzionato</li><li>Come riprodurre, con il costo in ore GPU</li></ul></div>`;
+  if(p==="finale") return `<p class="eyebrow">Ultima lezione · 2 ore · carta e penna</p><h2>Esame finale</h2><p class="why">Superato con almeno 5 risposte su 6 complete senza consultare nulla, cioè almeno l'80% dei punti. Altrimenti riprendi le lezioni segnate 🔁.</p>${renderExam(null,"final",FINAL,"Domande",.8)}`;
+  if(p==="fonti") return `<p class="eyebrow">Consultabili senza AI</p><h2>Tutte le fonti</h2>
+   <div class="block"><div class="tw"><table><thead><tr><th>Area</th><th>Fonti</th></tr></thead><tbody>${SOURCES.map(([a,rs])=>`<tr><td><b>${a}</b></td><td>${rs.map(r=>`<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a>${r.n?` <span class="muted">(${esc(r.n)})</span>`:""}`).join("<br>")}</td></tr>`).join("")}</tbody></table></div></div>`;
+  return "";
+}
+
+/* ============================================================
+   RENDER: PATTO
+   ============================================================ */
+const STD_PROMPT=`Sono uno studente. NON scrivere codice e NON darmi la soluzione.
+Argomento: <...>
+Cosa ho capito finora: <la mia spiegazione>
+Dove sono bloccato: <...>
+Cosa ho già provato: <...>
+Fammi al massimo 3 domande che mi portino a capire da solo dove sbaglio.`;
+function renderPatto(){
+  return `<section class="sheet">
+   <p class="eyebrow">Rileggilo all'inizio di ogni modulo</p>
+   <h2>Il patto con l'AI</h2>
+   <p class="lead mt">L'AI è un tutor che fa domande, non un esecutore. Serve a capire, mai a produrre il lavoro al posto tuo. Il codice di questo programma lo scrivi tu, riga per riga.</p>
+   <div class="block"><div class="two">
+     <div class="yes"><h4>Consentito</h4><ul>
+       <li>Chiedere di spiegare un concetto <b>dopo</b> aver letto la fonte primaria</li>
+       <li>Farsi <b>interrogare</b> su un argomento (vedi tab 3)</li>
+       <li>Chiedere <b>domande</b> sul proprio codice: \"cosa potrebbe non andare qui?\"</li>
+       <li>Chiedere un'analogia o un piccolo esempio numerico da fare a mano</li>
+       <li>Far controllare una propria spiegazione scritta (Feynman)</li>
+     </ul></div>
+     <div class="no"><h4>Vietato</h4><ul>
+       <li>Farsi scrivere codice, anche \"solo uno snippet\"</li>
+       <li>Incollare un errore prima di averci lavorato <b>30 minuti</b> da solo</li>
+       <li>Chiedere di correggere o riscrivere il proprio codice</li>
+       <li>Farsi riassumere un paper prima di averlo letto</li>
+       <li>Usare Copilot o qualunque completamento AI nell'editor</li>
+     </ul></div>
+   </div></div>
+   <div class="block"><h3>Quando sei bloccato, in quest'ordine</h3>
+     <ol class="steps" style="max-width:70ch">
+       <li>Rileggi la fonte primaria: libro, video, documentazione PyTorch.</li>
+       <li>Scrivi il problema su carta: cosa ti aspetti e cosa succede invece.</li>
+       <li>Stampa shape, dtype e valori intermedi; isola il problema in 10 righe.</li>
+       <li>Cerca nella documentazione ufficiale, nei forum di PyTorch e nelle issue GitHub.</li>
+       <li>Solo dopo 30 minuti: AI, con il prompt qui sotto. Poi registra la richiesta nel Log.</li>
+     </ol></div>
+   <div class="block"><h3>Il prompt standard</h3>
+     <div class="pbox"><pre class="prompt" id="std-prompt">${esc(STD_PROMPT)}</pre><div><button class="btn small" data-copy="std-prompt">Copia</button></div></div></div>
+   <div class="block"><h3>La regola del modulo</h3>
+     <p class="prose">Ogni uso dell'AI va nel Log, con una domanda onesta: <i>ci sarei potuto arrivare da solo?</i> Se in un modulo più di 5 richieste di aiuto hanno risposta \"sì\", nel modulo successivo l'AI è vietata del tutto. La pagina te lo segnala in alto.</p></div>
+   <div class="block"><h3>La lezione tipo</h3>
+     <div class="tw"><table><thead><tr><th>Blocco</th><th class="num">Durata</th><th>Cosa</th></tr></thead><tbody>
+      <tr><td>Ripasso</td><td class="num">10 min</td><td>Flashcard Anki delle lezioni precedenti</td></tr>
+      <tr><td>Parte 1 · Teoria</td><td class="num">30 min</td><td>Lettura o video con carta e penna, niente codice</td></tr>
+      <tr><td>Parte 1 · Esercizio</td><td class="num">45 min</td><td>Esercizio guidato sulla teoria appena vista, scritto da te</td></tr>
+      <tr><td>Parte 2 · Teoria</td><td class="num">30 min</td><td>Il secondo argomento della lezione</td></tr>
+      <tr><td>Parte 2 · Esercizio</td><td class="num">45 min</td><td>Esercizio sul secondo argomento</td></tr>
+      <tr><td>Chiusura</td><td class="num">15 min</td><td>Nota Feynman breve in <code>notes/</code>, 5 flashcard, tracker e Log</td></tr>
+      <tr><td><b>Totale</b></td><td class="num"><b>2 h 55</b></td><td>Nel giorno d'esame: esame 45 min e parti più corte (20 + 35 min)</td></tr>
+     </tbody></table></div></div>
+   <div class="block"><h3>Regole di sopravvivenza</h3>
+     <ol class="steps" style="max-width:72ch">
+       <li>Se un video ti mostra il codice: guardalo una volta, chiudilo, riscrivilo. Se non ci riesci, riguarda solo il pezzo mancante.</li>
+       <li>Ampiezza, non perfezionismo: se un esperimento non converge dopo mezza giornata, annota il problema e vai avanti.</li>
+       <li>Carta e penna prima del codice: shape, formule, grafi. Ogni volta.</li>
+       <li>Una lezione da 2,5–3 ore fatta tutta vale più di una lunga fatta a metà. Non saltare mai il ripasso e la chiusura.</li>
+       <li>Se un esercizio sfora di molto il tempo, fermati al «Fatto quando» più vicino, annota cosa manca e riprendilo nella lezione dopo.</li>
+       <li>Spegni sempre le macchine cloud.</li>
+     </ol></div>
+  </section>`;
+}
+
+/* ============================================================
+   RENDER: INTERROGA
+   ============================================================ */
+const MODES=[
+ {id:"m1",t:"Interrogazione a raffica",when:"Facoltativa, dopo la chiusura della lezione · 15 minuti",
+  p:`Fammi da esaminatore severo su: {ARG}.
+Regole:
+- Una domanda alla volta. Aspetta la mia risposta prima di proseguire.
+- Non darmi suggerimenti né la soluzione prima che io abbia risposto.
+- Dopo ogni risposta: voto 0, 1 o 2 (0 = sbagliato o non so, 1 = incompleto, 2 = completo e motivato), il motivo in due righe e cosa manca.
+- Difficoltà crescente. Mescola definizioni, "perché", calcoli da fare a mano e casi in cui qualcosa si rompe.
+- Non scrivere codice.
+Dopo 8 domande: voto totale, i 3 concetti più deboli e quale fonte rileggere per ciascuno (indica la fonte, non spiegarmi il concetto).`},
+ {id:"m2",t:"Controllo Feynman",when:"Dopo aver scritto la nota del giorno",
+  p:`Questa è la mia spiegazione di {ARG}, scritta per un collega junior:
+<incolla qui la tua nota>
+
+Non riscriverla e non spiegarmi l'argomento. Elenca soltanto:
+1. Errori di fatto.
+2. Passaggi saltati.
+3. Termini usati senza definirli.
+4. Una domanda che un junior farebbe e a cui la mia spiegazione non risponde.
+Massimo 10 righe.`},
+ {id:"m3",t:"Vero o falso sottile",when:"Quando pensi di aver capito tutto",
+  p:`Scrivimi 6 affermazioni su {ARG}. Alcune vere, alcune sbagliate in modo sottile (l'errore tipico di chi ha capito a metà).
+Non dirmi quali sono sbagliate.
+Io risponderò vero/falso con il motivo per ciascuna. Solo dopo la mia risposta correggimi una per una.`},
+ {id:"m4",t:"Esercizio a mano",when:"Per formule e algoritmi",
+  p:`Dammi un esercizio numerico piccolo su {ARG}, da fare con carta e penna: numeri semplici, matrici al massimo 3×3.
+Non darmi la soluzione finché non ti mando la mia.
+Poi correggi passaggio per passaggio, indicando il primo punto in cui ho sbagliato.`},
+ {id:"m5",t:"Debug socratico",when:"Bloccato da almeno 30 minuti",
+  p:`Sono uno studente. NON scrivere codice e NON darmi la soluzione.
+Argomento: {ARG}
+Cosa mi aspetto che succeda: <...>
+Cosa succede invece (errore o output): <...>
+Cosa ho già provato: rilettura della fonte, stampa di shape e valori, ricerca nella documentazione per 30 minuti.
+Fammi al massimo 3 domande che mi portino a trovare l'errore da solo.`},
+ {id:"m6",t:"Chiarimento dopo la lettura",when:"Hai letto la fonte ma un passaggio non torna",
+  p:`Ho letto: <fonte e sezione>.
+Argomento: {ARG}
+Ho capito: <...>
+Non ho capito: <il passaggio preciso>
+Spiegami solo quel passaggio con un esempio numerico piccolo o un'analogia, senza codice.
+Poi fammi una domanda per verificare che adesso l'ho capito.`},
+ {id:"m7",t:"Simulazione di colloquio",when:"Dal modulo 8 in poi, dopo l'esame di fine modulo",
+  p:`Sei un intervistatore per un ruolo di ML Engineer senior. Fai un colloquio di 30 minuti su {ARG}.
+- Domande aperte, una alla volta, con follow-up basati sulle mie risposte.
+- Includi una domanda di system design.
+- Non correggermi durante il colloquio.
+Alla fine: valutazione per area (teoria, pratica, comunicazione), il punto più debole e una domanda che avrei dovuto saper gestire meglio.`}
+];
+function topicFor(w,i){return `${w.days[i].t} (modulo ${w.n}: ${w.title})`}
+function renderInterroga(){
+  const c=current();
+  const opts=WEEKS.map(w=>w.days.map((d,i)=>`<option value="${w.n}-${i}" ${(w.n===c.w&&i===c.d)?"selected":""}>M${w.n} L${i+1} — ${esc(d.t)}</option>`).join("")).join("");
+  return `<section class="sheet">
+   <p class="eyebrow">L'AI fa le domande, tu dai le risposte</p>
+   <h2>Come farsi interrogare</h2>
+   <p class="lead mt">Il modo più utile di usare l'AI in questo programma è farti mettere alla prova. Scegli l'argomento, copia il prompt della modalità che ti serve e rispondi per iscritto, con parole tue, senza guardare appunti.</p>
+   <div class="block">
+     <div class="row">
+       <label class="f grow">Argomento<select id="topicsel">${opts}<option value="custom">Altro argomento…</option></select></label>
+       <label class="f grow" id="customwrap" hidden>Scrivi l'argomento<input type="text" id="topiccustom" placeholder="es. bias correction in Adam"></label>
+     </div>
+   </div>
+   <div class="block"><h3>Le regole dell'interrogazione</h3>
+     <ul class="checkq" style="max-width:74ch">
+       <li>Rispondi sempre per iscritto, prima di leggere qualunque correzione.</li>
+       <li>Se non sai, scrivi \"non so\": vale 0 ed è un'informazione utile, non un fallimento.</li>
+       <li>Non chiedere mai \"dimmi la risposta\". Se dopo il voto non hai capito, torna alla fonte, poi usa la modalità Chiarimento.</li>
+       <li>Ogni voto 0 diventa una flashcard Anki scritta da te, e l'argomento si segna 🔁.</li>
+       <li>Registra la sessione nel Log come \"interrogazione\". Le interrogazioni non contano nel limite del modulo.</li>
+       <li>Nel giorno d'esame l'interrogazione viene <b>dopo</b> l'esame scritto, mai prima.</li>
+     </ul></div>
+   <div class="block"><h3>Sette modalità</h3><div class="pgrid">
+     ${MODES.map(m=>`<div class="pbox"><h4>${m.t}</h4><p class="when">${m.when}</p><pre class="prompt" id="pr-${m.id}" data-tpl="${m.id}"></pre><div><button class="btn small" data-copy="pr-${m.id}">Copia</button></div></div>`).join("")}
+   </div></div>
+   <div class="block"><h3>Come leggere i voti</h3><div class="tw"><table><thead><tr><th>Voto</th><th>Significa</th><th>Cosa fai</th></tr></thead><tbody>
+     <tr><td><span class="pill bad">0</span></td><td>Sbagliato o non so</td><td>Rileggi la fonte, flashcard, 🔁</td></tr>
+     <tr><td><span class="pill warn">1</span></td><td>Idea giusta, incompleta o non difendibile</td><td>Riscrivi la risposta completa nella nota Feynman</td></tr>
+     <tr><td><span class="pill ok">2</span></td><td>Completo e motivato</td><td>Niente: vai avanti</td></tr>
+   </tbody></table></div></div>
+  </section>`;
+}
+function fillPrompts(){
+  const sel=document.getElementById("topicsel");if(!sel) return;
+  let arg;
+  if(sel.value==="custom"){document.getElementById("customwrap").hidden=false;arg=document.getElementById("topiccustom").value.trim()||"<argomento>"}
+  else{document.getElementById("customwrap").hidden=true;const [wn,i]=sel.value.split("-").map(Number);arg=topicFor(WEEKS.find(w=>w.n===wn),i)}
+  MODES.forEach(m=>{const el=document.getElementById("pr-"+m.id);if(el) el.textContent=m.p.replaceAll("{ARG}",arg)});
+}
+
+/* ============================================================
+   RENDER: LOG
+   ============================================================ */
+let restoreArmed=false;
+function renderLog(){
+  const curW=current().w;
+  const rows=[...S.ailog].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  const wk=WEEKS.map(w=>{const ds=studyDays(w);const hours=ds.reduce((a,i)=>a+(Number((S.days[key(w.n,i)]||{}).h)||0),0);const done=ds.filter(i=>dayDone(w,i)).length;const ex=examScore(w.n);const ai=aiWeekStats(w.n);return {w,hours,done,n:ds.length,ex,ai}});
+  const rep=WEEKS.flatMap(w=>w.days.map((d,i)=>({w,i,d,st:S.days[key(w.n,i)]})).filter(x=>x.st&&x.st.r));
+  return `<section class="sheet">
+   <p class="eyebrow">Registro onesto</p>
+   <h2>Log</h2>
+   <div class="block"><h3>Nuova voce nel registro AI</h3>
+     <form id="aiform" class="stack">
+       <div class="row">
+         <label class="f">Data<input type="date" id="ai-date" value="${iso(new Date())}" required></label>
+         <label class="f">Modulo<select id="ai-week">${WEEKS.map(w=>`<option value="${w.n}" ${w.n===curW?"selected":""}>M${w.n}</option>`).join("")}</select></label>
+         <label class="f">Tipo<select id="ai-mode"><option value="aiuto">Aiuto (spiegazione, debug)</option><option value="interrogazione">Interrogazione</option></select></label>
+         <label class="f">Ci sarei arrivato da solo?<select id="ai-alone"><option value="no">No</option><option value="si">Sì</option><option value="forse">Forse</option></select></label>
+       </div>
+       <label class="f">Cosa ho chiesto<input type="text" id="ai-q" required placeholder="es. perché la mia loss resta a 2,30"></label>
+       <label class="f">Cosa ho imparato<input type="text" id="ai-l" placeholder="es. avevo dimenticato zero_grad"></label>
+       <div><button class="btn" type="submit">Aggiungi al registro</button></div>
+     </form></div>
+   <div class="block"><h3>Riepilogo per modulo</h3>
+     <div class="tw"><table><thead><tr><th>Modulo</th><th class="num">Lezioni</th><th class="num">Ore</th><th>Esame</th><th class="num">Aiuti AI</th><th class="num">Potevo da solo</th></tr></thead><tbody>
+     ${wk.map(x=>`<tr${x.w.n===curW?' style="background:var(--accent-soft)"':""}><td><b>M${x.w.n}</b> <span class="muted">${esc(x.w.title)}</span></td><td class="num">${x.done}/${x.n}</td><td class="num">${x.hours||"—"}</td><td>${x.w.exam.length?(x.ex?`<span class="pill ${x.ex.pct>=.7?"ok":"bad"}">${Math.round(x.ex.pct*100)}%</span>`:`<span class="pill mute">—</span>`):"<span class='muted'>finale</span>"}</td><td class="num">${x.ai.help}</td><td class="num">${x.ai.alone>5?`<span class="pill bad">${x.ai.alone}</span>`:x.ai.alone}</td></tr>`).join("")}
+     </tbody></table></div>
+     <p class="muted mt">Oltre 5 \"potevo da solo\" in un modulo: nel modulo dopo l'AI è vietata.</p></div>
+   <div class="block"><h3>Registro AI <span class="muted" style="font-weight:400;font-size:15px">${rows.length} voci</span></h3>
+     ${rows.length?`<div class="tw"><table><thead><tr><th>Data</th><th>Tipo</th><th>Domanda</th><th>Imparato</th><th>Da solo?</th><th></th></tr></thead><tbody>
+     ${rows.map(e=>`<tr><td style="white-space:nowrap">${esc(e.date)}<br><span class="muted">M${e.week??"—"}</span></td><td>${e.mode==="aiuto"?'<span class="pill warn">aiuto</span>':'<span class="pill mute">interrog.</span>'}</td><td>${esc(e.q)}</td><td>${esc(e.l)}</td><td>${e.mode==="aiuto"?esc(e.alone):"—"}</td><td><button class="btn ghost small" data-delai="${e.id}" aria-label="Elimina voce">Elimina</button></td></tr>`).join("")}
+     </tbody></table></div>`:`<p class="callout">Ancora nessuna voce. Ogni volta che usi l'AI, aggiungila qui sopra: è il modo per vedere se la stai usando per capire o per farti fare il lavoro.</p>`}
+   </div>
+   <div class="block"><h3>Argomenti da ripassare 🔁</h3>
+     ${rep.length?`<ul class="checkq">${rep.map(x=>`<li><a href="#programma" data-jump="${x.w.n}-${x.i}">M${x.w.n} L${x.i+1} — ${esc(x.d.t)}</a>${x.st.n?` <span class="muted">· ${esc(x.st.n)}</span>`:""}</li>`).join("")}</ul>`:`<p class="muted">Nessun giorno segnato. Usa la spunta 🔁 nella scheda del giorno.</p>`}
+   </div>
+   <div class="block"><h3>Retrospettive</h3>
+     ${WEEKS.filter(w=>{const r=S.retro["w"+w.n];return r&&(r.a||r.b||r.c)}).map(w=>{const r=S.retro["w"+w.n];return `<div class="callout" style="margin-bottom:10px"><b>Modulo ${w.n}</b><dl class="kv mt"><dt>Capito</dt><dd>${esc(r.a)||"—"}</dd><dt>Solo visto</dt><dd>${esc(r.b)||"—"}</dd><dt>Da cambiare</dt><dd>${esc(r.c)||"—"}</dd></dl></div>`}).join("")||`<p class="muted">Le scrivi nell'ultima lezione, in fondo alla scheda del modulo.</p>`}
+   </div>
+   <div class="block"><h3>Backup</h3>
+     <p class="prose">${syncState==="on"?"I progressi sono salvati sul tuo account e li ritrovi su qualunque dispositivo. ":"I progressi sono salvati in questo browser. "}Per sicurezza puoi copiare un backup e incollarlo in un file del tuo repository.</p>
+     <div class="row mt"><button class="btn ghost" id="bk-copy">Copia backup</button></div>
+     <label class="f mt">Ripristina da backup (incolla qui il testo copiato)<textarea id="bk-in" placeholder='{"days":{...}}'></textarea></label>
+     <div class="row mt"><button class="btn ${restoreArmed?"danger":"ghost"}" id="bk-restore">${restoreArmed?"Confermi? Sostituisce tutti i progressi attuali":"Ripristina"}</button>${restoreArmed?'<button class="btn ghost" id="bk-cancel">Annulla</button>':""}</div>
+   </div>
+  </section>`;
+}
+
+/* ============================================================
+   RENDER PRINCIPALE + EVENTI
+   ============================================================ */
+function render(){
+  renderStats();
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===ui.tab));
+  const v=document.getElementById("view");
+  v.innerHTML=ui.tab==="programma"?renderProgramma():ui.tab==="patto"?renderPatto():ui.tab==="interroga"?renderInterroga():renderLog();
+  if(ui.tab==="interroga") fillPrompts();
+}
+function setTab(t){ui.tab=t;saveUi();try{history.replaceState(null,"","#"+t)}catch(e){}render();window.scrollTo({top:0})}
+
+document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b) setTab(b.dataset.tab)});
+
+const view=document.getElementById("view");
+view.addEventListener("click",e=>{
+  const el=e.target.closest("button,a");if(!el) return;
+  if(el.id==="gotoday") return goToday();
+  if(el.dataset.week){ui.week=+el.dataset.week;ui.panel=null;const c=current();ui.day=(c.w===ui.week)?c.d:0;saveUi();render();document.getElementById("sheet").scrollIntoView({block:"start",behavior:"smooth"});return}
+  if(el.dataset.panel){ui.panel=el.dataset.panel;saveUi();render();return}
+  if(el.dataset.day){ui.day=+el.dataset.day;saveUi();render();return}
+  if(el.dataset.copyprompt){const [wn,i]=el.dataset.copyprompt.split("-").map(Number);const w=WEEKS.find(x=>x.n===wn);copy(MODES[0].p.replaceAll("{ARG}",topicFor(w,i)));return}
+  if(el.dataset.copy){const pre=document.getElementById(el.dataset.copy);copy(pre.textContent,pre);return}
+  if(el.dataset.q!==undefined){const id=el.closest("[data-exam]").dataset.exam;const ex=S.exams[id]||(S.exams[id]={s:{}});ex.s=ex.s||{};const q=el.dataset.q,v=+el.dataset.v;ex.s[q]=v;commit();render();return}
+  if(el.dataset.delai){S.ailog=S.ailog.filter(x=>String(x.id)!==el.dataset.delai);commit();render();toast("Voce eliminata");return}
+  if(el.dataset.jump){e.preventDefault();const [wn,i]=el.dataset.jump.split("-").map(Number);ui.tab="programma";ui.week=wn;ui.day=i;ui.panel=null;saveUi();render();window.scrollTo({top:0});return}
+  if(el.id==="bk-copy"){copy(JSON.stringify(S));return}
+  if(el.id==="bk-cancel"){restoreArmed=false;render();return}
+  if(el.id==="bk-restore"){
+    const txt=document.getElementById("bk-in").value.trim();
+    if(!txt){toast("Incolla prima il testo del backup");return}
+    let parsed;try{parsed=JSON.parse(txt)}catch(err){toast("Il testo non è un backup valido: copialo di nuovo per intero");return}
+    if(!restoreArmed){restoreArmed=true;const keep=txt;render();document.getElementById("bk-in").value=keep;return}
+    S=Object.assign(blank(),parsed);restoreArmed=false;commit();render();toast("Progressi ripristinati");return}
+});
+view.addEventListener("change",e=>{
+  const el=e.target;
+  if(el.dataset.blk){const k=el.closest("[data-daykey]").dataset.daykey;const st=S.days[k]||(S.days[k]={});st.b=st.b||{};st.b[el.dataset.blk]=el.checked;commit();
+    el.closest(".rt").classList.toggle("on",el.checked);
+    renderStats();
+    const wk=WEEKS.find(w=>w.n===ui.week);if(wk){const btn=view.querySelector(`.day[data-day="${ui.day}"]`);if(btn)btn.classList.toggle("done",dayDone(wk,ui.day));const sb=view.querySelector(`.wk[data-week="${wk.n}"] .bar i`);if(sb)sb.style.width=Math.round(weekPct(wk)*100)+"%"}
+    return}
+  if(el.dataset.dayfield==="r"){const k=el.dataset.daykey;const st=S.days[k]||(S.days[k]={});st.r=el.checked;commit();return}
+  if(el.dataset.examclean){const id=el.dataset.examclean;const ex=S.exams[id]||(S.exams[id]={s:{}});ex.clean=el.checked;commit();return}
+  if(el.dataset.setup){S.setup[el.dataset.setup]=el.checked;el.closest(".rt").classList.toggle("on",el.checked);commit();return}
+  if(el.dataset.cap){S.caps[el.dataset.cap]=el.value;commit();return}
+  if(el.id==="topicsel"){fillPrompts();return}
+});
+view.addEventListener("input",e=>{
+  const el=e.target;
+  if(el.dataset.dayfield==="h"||el.dataset.dayfield==="n"){const k=el.dataset.daykey;const st=S.days[k]||(S.days[k]={});st[el.dataset.dayfield]=el.value;commit();return}
+  if(el.dataset.rf){const id=el.closest("[data-retro]").dataset.retro;const r=S.retro[id]||(S.retro[id]={});r[el.dataset.rf]=el.value;commit();return}
+  if(el.id==="topiccustom"){fillPrompts();return}
+});
+view.addEventListener("submit",e=>{
+  if(e.target.id!=="aiform") return;
+  e.preventDefault();
+  const date=document.getElementById("ai-date").value;const q=document.getElementById("ai-q").value.trim();
+  if(!q){toast("Scrivi cosa hai chiesto");return}
+  S.ailog.push({id:Date.now(),date:date||iso(new Date()),week:+document.getElementById("ai-week").value,mode:document.getElementById("ai-mode").value,alone:document.getElementById("ai-alone").value,q,l:document.getElementById("ai-l").value.trim()});
+  commit();render();toast("Aggiunto al registro");
+});
+
+/* avvio */
+(function(){
+  const h=(location.hash||"").slice(1);
+  if(["programma","patto","interroga","log"].includes(h)) ui.tab=h;
+  render();
+  initDb();
+})();
+</script>
+
+</body>
+</html>
